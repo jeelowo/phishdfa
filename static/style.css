@@ -363,6 +363,26 @@ code,
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 1680px) {
+  .sample-library {
+    position: fixed;
+    top: 128px;
+    left: 24px;
+    z-index: 40;
+    width: 260px;
+    margin: 0;
+    background: var(--paper);
+  }
+
+  .sample-library summary { flex-wrap: wrap; }
+
+  .sample-groups {
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+    border-top: 0;
+  }
+}
+
 .error {
   margin: 18px 0 0;
   padding: 10px 0;
