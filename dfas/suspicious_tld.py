@@ -26,7 +26,7 @@ NAME = "Suspicious TLD"
 WEIGHT = WEIGHTS[KEY]
 RULE = "Flag when the final host label is in the agreed TLD list."
 INPUT_DESCRIPTION = "the final label of the host"
-ACCEPTING_TEXT = "{tk, zip, xyz, ru}"
+ACCEPTING_TEXT = "{" + ", ".join(sorted(SUSPICIOUS_TLDS)) + "}"
 
 STATE_MEANING = {
     "ε": "start, no matching prefix yet",

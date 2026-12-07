@@ -1,5 +1,9 @@
 """Single source of truth for the detector's fixed reference lists and weights.
 
+These values are the **defaults**.  The web UI's Settings page can override
+them at runtime; overrides are stored in a per-user JSON file (see
+``settings.py``) so this file stays a clean, checked-in baseline.
+
 Week 1 deliverable
 ------------------
 The proposal (Table 1) fixes the *rules* and the weights, but the actual

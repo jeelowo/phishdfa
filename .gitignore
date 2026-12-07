@@ -10,6 +10,10 @@ Thumbs.db
 detector_out.txt
 instance/
 
+# Local runtime settings (the desktop app stores these in %LOCALAPPDATA%)
+settings.json
+settings.json.tmp
+
 # PyInstaller
 build/
 dist/

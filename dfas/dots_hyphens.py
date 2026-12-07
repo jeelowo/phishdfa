@@ -25,7 +25,10 @@ from dfas.urlparser import parse_url
 KEY = "dots_hyphens"
 NAME = "Dots or hyphens"
 WEIGHT = WEIGHTS[KEY]
-RULE = "Flag when the host has more than 3 dots or more than 1 hyphen."
+RULE = (
+    f"Flag when the host has more than {MAX_DOTS} dots or more than "
+    f"{MAX_HYPHENS} hyphens."
+)
 INPUT_DESCRIPTION = "the host"
 ACCEPTING_TEXT = "states with d = 4 or h = 2"
 

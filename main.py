@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import sys
 
+import config
+import settings
 from classifier import classify
-from config import MAX_SCORE
 
 # Windows consoles often default to cp1252, which cannot encode the DFA glyphs
 # (∅, ε, ✓).  Never let a display character crash the CLI.
@@ -28,6 +29,8 @@ def _state_label(state: str) -> str:
 
 
 def main() -> None:
+    settings.bootstrap()
+
     if len(sys.argv) != 2:
         print("Usage: python main.py <url>")
         raise SystemExit(1)
@@ -35,7 +38,7 @@ def main() -> None:
     result = classify(sys.argv[1])
 
     print(f"URL:            {result['url']}")
-    print(f"Score:          {result['score']} / {MAX_SCORE}")
+    print(f"Score:          {result['score']} / {config.MAX_SCORE}")
     print(f"Classification: {result['classification']}")
     print(f"Triggered:      {len(result['triggered'])} of 8")
 

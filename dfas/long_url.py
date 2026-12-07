@@ -20,7 +20,7 @@ from dfas.urlparser import parse_url
 KEY = "long_url"
 NAME = "Long URL"
 WEIGHT = WEIGHTS[KEY]
-RULE = "Flag when the URL is longer than 75 characters."
+RULE = f"Flag when the URL is longer than {MAX_URL_LENGTH} characters."
 INPUT_DESCRIPTION = "the URL exactly as typed (after stripping surrounding whitespace)"
 ACCEPTING_TEXT = "{q76}"
 MAX_LENGTH = MAX_URL_LENGTH

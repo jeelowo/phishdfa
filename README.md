@@ -36,6 +36,21 @@ python main.py "https://a.com@b.com/"
 The app binds to `127.0.0.1` only. It never fetches the URL, resolves DNS, or
 stores the input.
 
+## Settings
+
+Click the gear icon in the top-right corner to edit the detector's reference
+lists, weights, classification thresholds, and limits. Changes apply
+immediately and are saved for the next launch.
+
+Overrides live in a per-user JSON file:
+
+- Windows: `%LOCALAPPDATA%\PhishDFA\settings.json`
+- macOS/Linux: `~/.config/phishdfa/settings.json`
+
+Set `PHISHDFA_SETTINGS` to use a different path. `config.py` remains the
+checked-in default set; **Reset to defaults** deletes the override file and
+restores it. Generated documentation under `docs/` still reflects the defaults.
+
 ## Windows desktop app
 
 If you need a double-clickable app instead of a terminal plus browser, the same
@@ -173,7 +188,8 @@ Two things are worth deciding before the final demonstration:
 ## Project layout
 
 ```text
-config.py                  reference lists, weights, thresholds
+config.py                  reference lists, weights, thresholds (defaults)
+settings.py                runtime settings store, validation, DFA reload
 classifier.py              runs the eight DFAs and sums the weights
 app.py                     Flask web interface
 main.py                    command-line interface
@@ -195,6 +211,8 @@ docs/
   TRACE_at_sign.md         generated hand trace
   tables/*.csv             generated transition tables
 templates/index.html       server-rendered UI
+templates/settings.html    runtime settings page
+templates/_masthead.html   shared header with the settings link
 static/style.css           UI styling
 ```
 

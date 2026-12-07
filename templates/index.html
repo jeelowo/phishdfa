@@ -10,13 +10,7 @@
 <body>
 <div class="sheet">
 
-  <header class="masthead">
-    <a class="wordmark" href="{{ url_for('index') }}">PhishDFA</a>
-    <p class="course">
-      COSC 302, Automata and Language Theory<br>
-      PUP Sta. Mesa, A.Y. 2026–2027
-    </p>
-  </header>
+  {% include "_masthead.html" %}
 
   <main>
     <section class="intro">
@@ -40,7 +34,7 @@
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
-              maxlength="2048"
+              maxlength="{{ max_input_length }}"
               autofocus
               required>
             <button type="submit">Analyze</button>
@@ -101,9 +95,9 @@
         <div class="verdict-meter" aria-hidden="true">
           <div class="meter-track">
             <span class="meter-fill" style="width: {{ (result.score / result.score_max * 100)|round(2) }}%"></span>
-            <i class="meter-tick" style="left: {{ (50 / result.score_max * 100)|round(2) }}%"><span>50</span></i>
-            <i class="meter-tick" style="left: {{ (65 / result.score_max * 100)|round(2) }}%"><span>65</span></i>
-            <i class="meter-tick" style="left: {{ (75 / result.score_max * 100)|round(2) }}%"><span>75</span></i>
+            <i class="meter-tick" style="left: {{ (thresholds.safe / result.score_max * 100)|round(2) }}%"><span>{{ thresholds.safe }}</span></i>
+            <i class="meter-tick" style="left: {{ (thresholds.suspicious / result.score_max * 100)|round(2) }}%"><span>{{ thresholds.suspicious }}</span></i>
+            <i class="meter-tick" style="left: {{ (thresholds.highly_suspicious / result.score_max * 100)|round(2) }}%"><span>{{ thresholds.highly_suspicious }}</span></i>
           </div>
         </div>
       </section>
@@ -137,8 +131,10 @@
             </tfoot>
           </table>
           <p class="note">
-            Safe below 50. Suspicious from 50 to 64. Highly suspicious from 65
-            to 74. High risk from 75.
+            Safe below {{ thresholds.safe }}. Suspicious from {{ thresholds.safe }}
+            to {{ thresholds.suspicious - 1 }}. Highly suspicious from
+            {{ thresholds.suspicious }} to {{ thresholds.highly_suspicious - 1 }}.
+            High risk from {{ thresholds.highly_suspicious }}.
           </p>
         </div>
       </section>
@@ -246,8 +242,10 @@
             </tbody>
           </table>
           <p class="note">
-            The reference lists and weights live in <code>config.py</code>.
-            They are fixed policy, not learned parameters.
+            The reference lists, weights and thresholds can be changed in
+            <a href="{{ url_for('settings_page') }}">Settings</a>. The checked-in
+            defaults live in <code>config.py</code>; they are fixed policy, not
+            learned parameters.
           </p>
         </div>
       </section>
@@ -256,8 +254,9 @@
 
   <footer>
     <p>
-      Lexical analysis only. A Safe result means the score stayed below 50;
-      it does not certify that the destination is legitimate.
+      Lexical analysis only. A Safe result means the score stayed below
+      {{ thresholds.safe }}; it does not certify that the destination is
+      legitimate.
     </p>
     <p class="colophon">
       <a href="https://github.com/jeelowo/phishdfa">Source on GitHub</a><br>

@@ -22,7 +22,7 @@ NAME = "URL shortener"
 WEIGHT = WEIGHTS[KEY]
 RULE = "Flag when the host is a known shortener."
 INPUT_DESCRIPTION = "the host, with a leading www. removed"
-ACCEPTING_TEXT = "{bit.ly, tinyurl.com, t.co}"
+ACCEPTING_TEXT = "{" + ", ".join(sorted(KNOWN_SHORTENERS)) + "}"
 
 STATE_MEANING = {
     "ε": "start, no matching prefix yet",

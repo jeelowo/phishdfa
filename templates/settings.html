@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Edit the reference lists, weights, thresholds and limits used by PhishDFA.">
+  <title>Settings — PhishDFA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="sheet">
+
+  {% include "_masthead.html" %}
+
+  <main>
+    <section class="settings-head">
+      <h1>Settings</h1>
+      <p class="standfirst">
+        Change the detector's reference lists, weights, thresholds and limits.
+        Changes apply immediately to the running app and are saved for the next
+        launch.
+      </p>
+
+      {% if notice %}
+        <p class="notice" role="status">{{ notice }}</p>
+      {% endif %}
+
+      {% if errors %}
+        <ul class="error-list" role="alert">
+          {% for error in errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+
+    <form method="post" action="{{ url_for('settings_update') }}">
+      <section class="block">
+        <h3>Reference lists</h3>
+        <div class="settings-fields">
+          {% for key in list_keys %}
+            <div class="setting">
+              <label for="{{ key }}">{{ labels[key] }}</label>
+              <textarea id="{{ key }}" name="{{ key }}" rows="5" spellcheck="false">{{ list_text.get(key, '') }}</textarea>
+              <p class="hint">
+                {% if key == "SUSPICIOUS_TLDS" %}
+                  One entry per line or comma-separated. The leading dot is optional.
+                {% elif key == "BRAND_NAMES" %}
+                  Brands used to generate lookalike labels.
+                {% elif key == "MISLEADING_TERMS" %}
+                  Terms combined with a brand, in either order.
+                {% elif key == "DANGEROUS_KEYWORDS" %}
+                  Matched case-insensitively in the path and query.
+                {% else %}
+                  Exact hosts; a leading <code>www.</code> is ignored.
+                {% endif %}
+              </p>
+            </div>
+          {% endfor %}
+
+          <div class="setting setting-narrow">
+            <label for="LOOKALIKE_SEPARATOR">{{ labels["LOOKALIKE_SEPARATOR"] }}</label>
+            <input
+              id="LOOKALIKE_SEPARATOR"
+              name="LOOKALIKE_SEPARATOR"
+              type="text"
+              value="{{ values['LOOKALIKE_SEPARATOR'] }}"
+              maxlength="1"
+              required>
+            <p class="hint">One character, e.g. <code>-</code>: paypal-secure.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Weights</h3>
+        <div>
+          <div class="field-grid">
+            {% for key, name, value in weight_fields %}
+              <div class="setting">
+                <label for="weight_{{ key }}">{{ name }}</label>
+                <input
+                  id="weight_{{ key }}"
+                  name="weight_{{ key }}"
+                  type="number"
+                  value="{{ value }}"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="note">
+            Each accepting indicator adds its weight to the cumulative score.
+            Use the thresholds below to map that score to a verdict.
+          </p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Thresholds</h3>
+        <div>
+          <div class="field-grid">
+            {% for key in threshold_keys %}
+              <div class="setting">
+                <label for="{{ key }}">{{ labels[key] }}</label>
+                <input
+                  id="{{ key }}"
+                  name="{{ key }}"
+                  type="number"
+                  value="{{ values[key] }}"
+                  min="{{ numeric_limits[key][0] }}"
+                  max="{{ numeric_limits[key][1] }}"
+                  step="1"
+                  required>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="note">
+            Must be in ascending order. The last threshold cannot exceed the sum
+            of all weights.
+          </p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Limits</h3>
+        <div>
+          <div class="field-grid">
+            {% for key in limit_keys %}
+              <div class="setting">
+                <label for="{{ key }}">{{ labels[key] }}</label>
+                <input
+                  id="{{ key }}"
+                  name="{{ key }}"
+                  type="number"
+                  value="{{ values[key] }}"
+                  min="{{ numeric_limits[key][0] }}"
+                  max="{{ numeric_limits[key][1] }}"
+                  step="1"
+                  required>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="note">
+            These rebuild the affected automata. Generated documentation and
+            diagrams still reflect the defaults in <code>config.py</code>.
+          </p>
+        </div>
+      </section>
+
+      <div class="settings-actions">
+        <button type="submit" class="button-primary">Save settings</button>
+        <a href="{{ url_for('index') }}">Cancel</a>
+      </div>
+    </form>
+
+    <form method="post" action="{{ url_for('settings_reset') }}" class="reset-form">
+      <button
+        type="submit"
+        class="button-ghost"
+        onclick="return confirm('Reset every setting to the defaults in config.py?')">
+        Reset to defaults
+      </button>
+    </form>
+
+    <p class="note settings-path">
+      Saved to <code>{{ settings_path }}</code>. Defaults live in
+      <code>config.py</code>; set <code>PHISHDFA_SETTINGS</code> to use a
+      different path.
+    </p>
+  </main>
+
+  <footer>
+    <p>
+      Settings are local to this machine. A Safe result still means only that
+      the score stayed below the safe threshold; it does not certify that a
+      destination is legitimate.
+    </p>
+    <p class="colophon">
+      <a href="{{ url_for('index') }}">Back to analyzer</a><br>
+      PUP Sta. Mesa, A.Y. 2026–2027
+    </p>
+  </footer>
+
+</div>
+</body>
+</html>

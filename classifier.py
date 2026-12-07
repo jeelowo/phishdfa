@@ -8,7 +8,7 @@ can explain *why* a URL received its score.
 
 from __future__ import annotations
 
-from config import MAX_SCORE, WEIGHTS, classify_score
+import config
 from dfas import (
     at_symbol,
     dangerous_keyword,
@@ -61,9 +61,9 @@ def classify(url: str) -> dict:
     return {
         "url": raw,
         "score": score,
-        "score_max": MAX_SCORE,
-        "classification": classify_score(score),
+        "score_max": config.MAX_SCORE,
+        "classification": config.classify_score(score),
         "triggered": triggered,
         "indicators": details,
-        "weights": WEIGHTS,
+        "weights": config.WEIGHTS,
     }
