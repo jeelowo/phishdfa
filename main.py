@@ -1,31 +1,56 @@
+"""Command-line entry point.
+
+Usage:
+    python main.py https://a.com@b.com/
 """
-Entry point: reads a URL from the command line, runs it through the
-classifier, and prints the result (score, classification, and which
-indicators triggered).
-"""
+
+from __future__ import annotations
 
 import sys
 
 from classifier import classify
+from config import MAX_SCORE
+
+# Windows consoles often default to cp1252, which cannot encode the DFA glyphs
+# (∅, ε, ✓).  Never let a display character crash the CLI.
+try:
+    sys.stdout.reconfigure(errors="replace")
+except (AttributeError, ValueError):
+    pass
+
+_GLYPHS = {"∅": "dead", "ε": "empty", "✓": "match"}
+
+
+def _state_label(state: str) -> str:
+    for glyph, word in _GLYPHS.items():
+        state = state.replace(glyph, word)
+    return state
 
 
 def main() -> None:
     if len(sys.argv) != 2:
         print("Usage: python main.py <url>")
-        sys.exit(1)
+        raise SystemExit(1)
 
-    url = sys.argv[1]
-    result = classify(url)
+    result = classify(sys.argv[1])
 
-    print(f"URL: {result['url']}")
-    print(f"Score: {result['score']}")
+    print(f"URL:            {result['url']}")
+    print(f"Score:          {result['score']} / {MAX_SCORE}")
     print(f"Classification: {result['classification']}")
+    print(f"Triggered:      {len(result['triggered'])} of 8")
+
+    print("\nIndicator automata:")
+    for detail in result["indicators"]:
+        mark = "ACCEPT" if detail["accepted"] else "reject"
+        print(
+            f"  [{mark}] {detail['name']:<22} "
+            f"weight={detail['weight']:>2}  final={_state_label(detail['final_state'])}"
+        )
+
     if result["triggered"]:
-        print("Triggered indicators:")
+        print("\nWhy:")
         for name in result["triggered"]:
             print(f"  - {name}")
-    else:
-        print("Triggered indicators: none")
 
 
 if __name__ == "__main__":

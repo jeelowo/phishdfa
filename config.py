@@ -1,0 +1,74 @@
+"""Single source of truth for the detector's fixed reference lists and weights.
+
+Week 1 deliverable
+------------------
+The proposal (Table 1) fixes the *rules* and the weights, but the actual
+lists are a group decision.  The values below are seeded from the proposal
+and from the constants that were already in the scaffold.  Edit them here --
+every DFA and the classifier import this module, so no other file has to
+change.
+
+The detector is intentionally lexical: nothing here resolves DNS, fetches a
+page, or decodes percent-encoded characters.
+"""
+
+from __future__ import annotations
+
+# --- Reference lists -------------------------------------------------------
+
+# Indicator 3: a final label in this set is considered suspicious.
+SUSPICIOUS_TLDS = frozenset({"tk", "zip", "xyz", "ru"})
+
+# Indicator 5: a subdomain label made from a brand plus one of these terms.
+BRAND_NAMES = frozenset({"paypal", "gcash", "bdo", "bpi"})
+MISLEADING_TERMS = frozenset({"secure", "verify", "login", "account"})
+
+# Indicator 7: words that commonly appear in credential-stealing paths.
+DANGEROUS_KEYWORDS = frozenset({"login", "verify", "update", "secure", "account"})
+
+# Indicator 8: hosts that hide the real destination behind a redirect.
+KNOWN_SHORTENERS = frozenset({"bit.ly", "tinyurl.com", "t.co"})
+
+# The separator used to build the lookalike labels (e.g. "paypal-secure").
+LOOKALIKE_SEPARATOR = "-"
+
+
+# --- Numeric thresholds ----------------------------------------------------
+
+MAX_DOTS = 3          # flag when dots  > MAX_DOTS
+MAX_HYPHENS = 1       # flag when hyphens > MAX_HYPHENS
+MAX_URL_LENGTH = 75   # flag when the URL is longer than this
+
+# Very long inputs are rejected by the web form instead of being scanned.
+MAX_INPUT_LENGTH = 2048
+
+# Classification automaton thresholds: (lower bound, label).
+SAFE_BELOW = 50
+SUSPICIOUS_BELOW = 65
+HIGHLY_SUSPICIOUS_BELOW = 75
+
+# --- Weights (proposal Table 1) -------------------------------------------
+
+WEIGHTS = {
+    "at_symbol": 20,
+    "raw_ip": 35,
+    "suspicious_tld": 15,
+    "dots_hyphens": 10,
+    "lookalike_subdomain": 30,
+    "long_url": 10,
+    "dangerous_keyword": 15,
+    "url_shortener": 15,
+}
+
+MAX_SCORE = sum(WEIGHTS.values())
+
+
+def classify_score(score: int) -> str:
+    """Map a cumulative score to one of the four risk levels."""
+    if score < SAFE_BELOW:
+        return "Safe"
+    if score < SUSPICIOUS_BELOW:
+        return "Suspicious"
+    if score < HIGHLY_SUSPICIOUS_BELOW:
+        return "Highly Suspicious"
+    return "High Risk"

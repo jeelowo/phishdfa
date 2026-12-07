@@ -1,33 +1,44 @@
-"""
-Hand-picked sample URLs for tracing through the pipeline by hand, as the
-proposal describes (Development Plan step 2). Not a formal accuracy test —
-just a sanity check that each DFA fires on the case it's meant to catch.
+"""Hand-picked sample URLs for a quick end-to-end report.
 
-Fill in `expected` once each DFA is implemented, then run:
-    python -m tests.test_urls
+This is not an accuracy benchmark; it is the demonstration set from the
+proposal.  ``test_detector.py`` runs it after the unit tests.
 """
+
+from __future__ import annotations
 
 from classifier import classify
 
+# (url, expected_classification, expected_score)
 SAMPLE_URLS = [
-    # (url, expected_classification)
-    ("https://www.google.com", "Safe"),
-    ("https://netflix.com@10.0.0.5/", None),          # @ symbol
-    ("http://192.168.1.1/login", None),               # raw IP + keyword
-    ("https://example.tk/login", None),               # suspicious TLD + keyword
-    ("https://paypal-secure.example.com/login", None),  # lookalike subdomain
-    ("https://bit.ly/abc123", None),                  # shortener
+    ("https://www.google.com", "Safe", 0),
+    ("https://netflix.com@10.0.0.5/", "Suspicious", 55),
+    ("http://192.168.1.1/login", "Suspicious", 50),
+    ("https://example.tk/login", "Safe", 30),
+    ("https://paypal-secure.example.com/login", "Safe", 45),
+    ("https://bit.ly/abc123", "Safe", 15),
+    ("https://paypal.com@paypal-secure.example.tk/login/verify?update=1", "High Risk", 80),
 ]
 
 
-def run_samples() -> None:
-    for url, expected in SAMPLE_URLS:
+def run_samples() -> bool:
+    """Print the sample report; return True when every expectation matches."""
+    ok = True
+    for url, expected_class, expected_score in SAMPLE_URLS:
         result = classify(url)
-        status = "?" if expected is None else ("OK" if result["classification"] == expected else "MISMATCH")
+        matched = (
+            result["classification"] == expected_class and result["score"] == expected_score
+        )
+        ok = ok and matched
+        status = "OK" if matched else "MISMATCH"
         print(f"[{status}] {url}")
-        print(f"      score={result['score']} classification={result['classification']}")
-        print(f"      triggered={result['triggered']}")
+        print(
+            f"         score={result['score']} "
+            f"classification={result['classification']} "
+            f"(expected {expected_score} / {expected_class})"
+        )
+        print(f"         triggered={result['triggered']}")
+    return ok
 
 
 if __name__ == "__main__":
-    run_samples()
+    raise SystemExit(0 if run_samples() else 1)

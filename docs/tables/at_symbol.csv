@@ -1,0 +1,16 @@
+from,symbol,to
+q0,colon,q0c
+q0,slash,q0d
+q0,other,q0
+q0c,colon,q0c
+q0c,slash,q0d
+q0c,other,q0
+q0d,slash,q1
+q0d,other,q3
+q1,at,q2
+q1,slash,q3
+q1,query,q3
+q1,fragment,q3
+q1,other,q1
+q2,other,q2
+q3,other,q3

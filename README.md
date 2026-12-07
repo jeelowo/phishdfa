@@ -1,56 +1,204 @@
-# DFA-Based Phishing URL Detector
+# PhishDFA
 
-A Python-based web application that uses **Deterministic Finite Automata (DFA)** to detect suspicious URL patterns and classify potential phishing links through a weighted risk-scoring system.
+**A DFA-based phishing URL detector with a trace for every automaton.**
 
-## Features
+Eight deterministic finite automata read a URL one character at a time, each
+looking for a different lexical phishing pattern. Their fixed weights are
+summed into a risk score, and the web interface shows every state transition
+that produced the verdict — not just the final answer.
 
-- DFA-based detection using eight lexical indicators.
-- Weighted risk scoring for detected patterns.
-- Four-level risk classification.
-- Explainable results showing detected indicators.
-- URL analysis without accessing the destination website.
+Course project for **COSC 302 – Automata and Language Theory**, Polytechnic
+University of the Philippines – Sta. Mesa, A.Y. 2026–2027.
 
-## Detection Indicators
+---
 
-| Indicator | Weight |
-|---|---:|
-| `@` Symbol in Authority | 20 |
-| Raw IPv4 Host | 35 |
-| Suspicious TLD | 15 |
-| Excessive Dots or Hyphens | 10 |
-| Lookalike Subdomain | 30 |
-| Long URL (>75 characters) | 10 |
-| Dangerous Keywords | 15 |
-| URL Shortener | 15 |
+## Quick start
 
-## Risk Classification
+Requirements: Python 3.10 or newer.
+
+```bash
+pip install -r requirements.txt
+python test_detector.py
+python app.py
+```
+
+Then open **<http://127.0.0.1:5000>** and paste a URL.
+
+Command line:
+
+```bash
+python main.py "https://a.com@b.com/"
+```
+
+The app binds to `127.0.0.1` only. It never fetches the URL, resolves DNS, or
+stores the input.
+
+## What the web page shows
+
+For each analyzed URL the page displays:
+
+- the cumulative score and one of four verdicts,
+- which indicators accepted and how many points each contributed,
+- all eight automata, including the ones that rejected,
+- the input portion each DFA scanned,
+- an expandable trace of every `(character, from-state, to-state)` step.
+
+Because the page and the written documentation call the same
+`module.trace(url)` functions, the traces cannot drift apart.
+
+## How the verdict is computed
+
+| # | Indicator | Reads | Weight |
+|---|---|---:|---:|
+| 1 | `@` in authority | normalized URL | +20 |
+| 2 | Raw IPv4 host | host | +35 |
+| 3 | Suspicious TLD | final host label | +15 |
+| 4 | Dots or hyphens | host | +10 |
+| 5 | Lookalike subdomain | subdomain | +30 |
+| 6 | Long URL | whole URL | +10 |
+| 7 | Dangerous keyword | path + query | +15 |
+| 8 | URL shortener | host | +15 |
+
+Scores run from 0 to 150 (the sum of all weights). Thresholds are fixed:
 
 | Score | Classification |
-|---|---|
-| Below 50 | Safe |
-| 50–64 | Suspicious |
-| 65–74 | Highly Suspicious |
-| 75 and above | High Risk |
+|---:|---|
+| `S < 50` | Safe |
+| `50 ≤ S < 65` | Suspicious |
+| `65 ≤ S < 75` | Highly Suspicious |
+| `S ≥ 75` | High Risk |
 
-## Technology Stack
+The reference lists and weights live in [`config.py`](config.py). Every DFA
+imports them from there, so changing a list is a one-file edit.
 
-- Python
-- HTML
-- CSS
-- JavaScript
+## The eight automata
+
+Every machine is a real state machine: a loop over characters that updates a
+`state` variable, with an explicit transition table. No indicator is a
+one-line `in` check.
+
+| Automaton | Construction | Module |
+|---|---|---|
+| `@` in authority | 6-state scanner for scheme → `//` → authority | [`dfas/at_symbol.py`](dfas/at_symbol.py) |
+| Raw IPv4 host | four-octet counter with octet value ≤ 255 | [`dfas/raw_ip.py`](dfas/raw_ip.py) |
+| Suspicious TLD | trie over the final label | [`dfas/suspicious_tld.py`](dfas/suspicious_tld.py) |
+| Dots or hyphens | product of two capped counters (5 × 3 states) | [`dfas/dots_hyphens.py`](dfas/dots_hyphens.py) |
+| Lookalike subdomain | trie of brand/term labels plus a sticky match bit | [`dfas/lookalike_subdomain.py`](dfas/lookalike_subdomain.py) |
+| Long URL | bounded counter `q0 … q76` | [`dfas/long_url.py`](dfas/long_url.py) |
+| Dangerous keyword | Aho–Corasick automaton (trie + failure links) | [`dfas/dangerous_keyword.py`](dfas/dangerous_keyword.py) |
+| URL shortener | exact-match trie over known hosts | [`dfas/url_shortener.py`](dfas/url_shortener.py) |
+
+## Documentation
+
+- [`docs/DFA_REFERENCE.md`](docs/DFA_REFERENCE.md) — formal definitions,
+  full transition tables, Mermaid state diagrams, worked examples, and the
+  classifier automaton.
+- [`docs/TRACE_at_sign.md`](docs/TRACE_at_sign.md) — the hand trace of
+  `https://a.com@b.com/` through the `@` DFA.
+- [`docs/tables/`](docs/tables/) — one CSV of every transition per automaton.
+
+Regenerate all of it from the current code:
+
+```bash
+python docs/generate.py
+```
+
+## Tests
+
+```bash
+python test_detector.py
+```
+
+This runs the unit tests (one or more per automaton, plus classifier and
+trace checks) and prints the proposal's sample-URL report. It exits non-zero
+on failure.
+
+You can also run the tests directly:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Week 1: finalize the reference lists
+
+`config.py` is the group's decision point. The current values are seeded from
+proposal Table 1 and from the constants that were already in the scaffold:
+
+- suspicious TLDs: `tk`, `zip`, `xyz`, `ru`
+- dangerous keywords: `login`, `verify`, `update`, `secure`, `account`
+- brands: `paypal`, `gcash`, `bdo`, `bpi`
+- misleading terms: `secure`, `verify`, `login`, `account`
+- shorteners: `bit.ly`, `tinyurl.com`, `t.co`
+
+Two things are worth deciding before the final demonstration:
+
+1. **Lookalike labels** are generated as `brand-term` and `term-brand`, so
+   `paypal-secure` and `secure-paypal` both match, but `paypalsecure` does not.
+2. **Calibration.** `https://paypal-secure.example.com/login` scores
+   30 + 15 = 45, which is still **Safe** under the proposal's thresholds.
+   If the group wants that to escalate, the threshold or the lookalike weight
+   has to change; the automata themselves are correct.
+
+## Project layout
+
+```text
+config.py                  reference lists, weights, thresholds
+classifier.py              runs the eight DFAs and sums the weights
+app.py                     Flask web interface
+main.py                    command-line interface
+test_detector.py           one-command test + sample report
+dfas/
+  base.py                  DFA engine, Trace, trie helper
+  urlparser.py             host / path / query splitting (no network)
+  at_symbol.py             ... one module per indicator
+tests/
+  test_dfas.py             unit tests
+  test_urls.py             demonstration URLs
+docs/
+  generate.py              builds the reference docs from the code
+  DFA_REFERENCE.md         generated formal documentation
+  TRACE_at_sign.md         generated hand trace
+  tables/*.csv             generated transition tables
+templates/index.html       server-rendered UI
+static/style.css           UI styling
+```
 
 ## Limitations
 
-- Analyzes URL strings only.
-- Does not load webpages or resolve DNS.
-- Does not inspect webpage content, certificates, or domain age.
-- A Safe classification does not guarantee that a URL is legitimate.
+- Lexical analysis only: no page fetch, DNS lookup, TLS inspection, domain
+  age, or percent-decoding.
+- The subdomain split assumes the last two labels are the registrable domain;
+  no public-suffix list is included.
+- Lookalike detection is a finite label language, not a homoglyph or
+  edit-distance model. A label must contain both parts (`paypal-secure`);
+  `paypal.secure` split across two labels is not matched.
+- Punycode labels (`xn--…`) always contain two hyphens, so the dots/hyphens
+  rule flags them even when the destination is legitimate.
+- A **Safe** verdict means only that the score stayed below 50. It does not
+  certify that the link is legitimate.
+- Weights and thresholds are fixed policy choices, not learned parameters.
 
-## Academic Context
+## Git workflow for the group
 
-Developed as a course project for **COSC 302 – Automata and Language Theory** at the Polytechnic University of the Philippines – Sta. Mesa, A.Y. 2026–2027.
+Work on a branch and open a pull request rather than pushing straight to
+`main`:
 
-### Contributors
+```bash
+git clone https://github.com/jeelowo/phishdfa
+cd phishdfa
+git checkout -b jared-dfas
+# edit files
+python test_detector.py
+git add .
+git commit -m "Add DFAs, classifier, web UI"
+git push -u origin jared-dfas
+```
+
+Then open the repository on GitHub and click **Compare & pull request**. If
+the push is rejected, your account needs collaborator access to the
+repository (or fork it and open the pull request from your fork).
+
+## Contributors
 
 - Princess N. Alapag
 - Jarmenkel M. Limon

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A DFA-based phishing URL detector with a trace for every automaton.">
+  <title>PhishDFA — DFA-based phishing URL detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <a class="wordmark" href="{{ url_for('index') }}">PhishDFA</a>
+    <p class="course">
+      COSC 302, Automata and Language Theory<br>
+      PUP Sta. Mesa, A.Y. 2026–2027
+    </p>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="intro-copy">
+        <h1>Analyze a URL with eight deterministic finite automata.</h1>
+        <p class="standfirst">
+          Each automaton reads one part of the URL and accepts or rejects it.
+          The accepted weights are summed into a risk score, and every state
+          transition is shown below the result.
+        </p>
+
+        <form class="analyzer" method="post" action="{{ url_for('analyze') }}">
+          <label for="url">URL</label>
+          <div class="field">
+            <input
+              id="url"
+              name="url"
+              type="text"
+              value="{{ url }}"
+              placeholder="https://example.com/login"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="2048"
+              autofocus
+              required>
+            <button type="submit">Analyze</button>
+          </div>
+        </form>
+
+        {% if error %}
+          <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <p class="samples">
+          <span>Samples</span>
+          {% for label, sample in samples %}
+            <a href="{{ url_for('index', url=sample) }}">{{ label }}</a>{% if not loop.last %},{% endif %}
+          {% endfor %}
+        </p>
+      </div>
+
+      <figure class="intro-figure url-anatomy">
+        <p class="url-line" aria-label="https://a.com@b.com/">
+          <span class="url-scheme">https://</span><span class="url-user">a.com</span><span class="url-at">@</span><span class="url-host">b.com</span><span class="url-path">/</span>
+        </p>
+        <dl class="url-key">
+          <div>
+            <dt>appears to be</dt>
+            <dd class="is-user">a.com</dd>
+          </div>
+          <div>
+            <dt>actually opens</dt>
+            <dd class="is-host">b.com</dd>
+          </div>
+        </dl>
+        <figcaption>
+          Browsers ignore the userinfo before <code>@</code> when resolving
+          the host.
+        </figcaption>
+      </figure>
+    </section>
+
+    {% if result %}
+      {% set slug = result.classification|lower|replace(' ', '-') %}
+      <section class="result {{ slug }}" aria-label="Result">
+        <div class="result-copy">
+          <h2>{{ result.classification }}</h2>
+          <p>
+            {% if result.triggered %}
+              {{ result.triggered|length }} of {{ indicator_count }} indicators accepted:
+              {{ result.triggered|join(', ') }}.
+            {% else %}
+              No indicator accepted.
+            {% endif %}
+          </p>
+        </div>
+        <div class="result-score">
+          <span class="number">{{ result.score }}</span><span class="max">/ {{ result.score_max }}</span>
+          <span class="label">Weighted score</span>
+        </div>
+        <div class="verdict-meter" aria-hidden="true">
+          <div class="meter-track">
+            <span class="meter-fill" style="width: {{ (result.score / result.score_max * 100)|round(2) }}%"></span>
+            <i class="meter-tick" style="left: {{ (50 / result.score_max * 100)|round(2) }}%"><span>50</span></i>
+            <i class="meter-tick" style="left: {{ (65 / result.score_max * 100)|round(2) }}%"><span>65</span></i>
+            <i class="meter-tick" style="left: {{ (75 / result.score_max * 100)|round(2) }}%"><span>75</span></i>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Score</h3>
+        <div>
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th class="num">Weight</th>
+                <th>Accepted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for detail in result.indicators %}
+                <tr class="{{ 'is-accepted' if detail.accepted else '' }}">
+                  <td>{{ detail.name }}</td>
+                  <td class="num">{{ '+' if detail.accepted else '' }}{{ detail.weight }}</td>
+                  <td class="mono">{{ 'yes' if detail.accepted else 'no' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                <td class="num">{{ result.score }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="note">
+            Safe below 50. Suspicious from 50 to 64. Highly suspicious from 65
+            to 74. High risk from 75.
+          </p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Automata</h3>
+        <div>
+          <p class="note">
+            Each machine reads only the substring shown. Open a row for its
+            transition table.
+          </p>
+
+          <div class="machines">
+            {% for detail in result.indicators %}
+              <details class="machine" {% if detail.accepted %}open{% endif %}>
+                <summary>
+                  <span class="m-name">{{ detail.name }}</span>
+                  <span class="m-input mono" title="{{ detail.input }}">{{ detail.input if detail.input else 'ε' }}</span>
+                  <span class="m-result {{ 'is-accept' if detail.accepted else '' }}">{{ 'accept' if detail.accepted else 'reject' }}</span>
+                  <span class="m-state mono" title="{{ detail.final_state }}">{{ detail.final_state }}</span>
+                </summary>
+                <div class="machine-body">
+                  <p class="machine-note">
+                    Final state <code>{{ detail.final_state }}</code>.
+                    {{ detail.trace.steps|length }} transition{{ '' if detail.trace.steps|length == 1 else 's' }}.
+                    State path, repeated states collapsed:
+                  </p>
+                  <div class="state-flow">{% for state, count in detail.trace.groups %}<span class="state-step">{% if not loop.first %}<span class="flow-arrow">→</span>{% endif %}<span class="state-node{% if loop.last and detail.accepted %} is-accepting{% endif %}">{{ state }}{% if count > 1 %}<span class="count">×{{ count }}</span>{% endif %}</span></span>{% endfor %}</div>
+                  <div class="trace-scroll">
+                    <table class="trace">
+                      <thead>
+                        <tr>
+                          <th class="num">#</th>
+                          <th>Char</th>
+                          <th>From</th>
+                          <th>To</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for step in detail.trace.steps %}
+                          <tr>
+                            <td class="num">{{ step.index + 1 }}</td>
+                            <td class="mono">{{ step.char_label }}</td>
+                            <td class="mono">{{ step.source }}</td>
+                            <td class="mono">{{ step.target }}</td>
+                          </tr>
+                        {% else %}
+                          <tr>
+                            <td colspan="4" class="empty">
+                              No characters. The machine remains in its start state.
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </details>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Method</h3>
+        <div class="method">
+          <p>
+            <strong>Parse</strong>
+            The URL is split into host, path, and query using the standard
+            library. Nothing is fetched, resolved, or decoded.
+          </p>
+          <p>
+            <strong>Read</strong>
+            Eight DFAs consume their own substring. Each one is a total
+            function from state and character to state, so the run is
+            deterministic and can be replayed.
+          </p>
+          <p>
+            <strong>Score</strong>
+            The weights of accepting machines are summed. Fixed thresholds map
+            the total to Safe, Suspicious, Highly Suspicious, or High Risk.
+          </p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h3>Rules</h3>
+        <div>
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th>Rule</th>
+                <th class="num">Weight</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for name, weight, rule in rules %}
+                <tr>
+                  <td>{{ name }}</td>
+                  <td>{{ rule }}</td>
+                  <td class="num">+{{ weight }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="note">
+            The reference lists and weights live in <code>config.py</code>.
+            They are fixed policy, not learned parameters.
+          </p>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+
+  <footer>
+    <p>
+      Lexical analysis only. A Safe result means the score stayed below 50;
+      it does not certify that the destination is legitimate.
+    </p>
+    <p class="colophon">
+      <a href="https://github.com/jeelowo/phishdfa">Source on GitHub</a><br>
+      PUP Sta. Mesa, A.Y. 2026–2027
+    </p>
+  </footer>
+
+</div>
+</body>
+</html>

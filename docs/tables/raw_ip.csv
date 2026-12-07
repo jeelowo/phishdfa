@@ -1,0 +1,9 @@
+from,symbol,to
+"o_i = v, 0 <= v <= 255, 0 < digits < 3",digit c,"o_i = 10v + c, digits + 1"
+"o_i = v, 0 < digits < 3, 10v + c > 255",digit c,∅
+"o_i = 0, digits = 1",digit c,∅ (leading zero)
+"o_i = v, digits > 0",.,o_(i+1) = ∅
+"o_3 = v, digits > 0",.,∅ (fifth octet)
+o_i = ∅,.,∅ (empty octet)
+any,other,∅
+∅,any,∅

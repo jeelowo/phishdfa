@@ -1,25 +1,26 @@
-"""
-Classification automaton: aggregates the 8 indicator DFAs into a weighted
-score and maps it to a risk classification.
+"""Classification automaton: aggregate the eight indicator DFAs.
 
-Thresholds (from the proposal):
-  Safe              S < 50
-  Suspicious        50 <= S < 65
-  Highly Suspicious 65 <= S < 75
-  High Risk         S >= 75
+The classifier is the top layer of the design.  It runs every indicator,
+sums the fixed weights of the ones that accepted, and maps the total to one
+of four risk levels.  It also keeps each indicator's trace so the web page
+can explain *why* a URL received its score.
 """
 
+from __future__ import annotations
+
+from config import MAX_SCORE, WEIGHTS, classify_score
 from dfas import (
     at_symbol,
+    dangerous_keyword,
+    dots_hyphens,
+    long_url,
+    lookalike_subdomain,
     raw_ip,
     suspicious_tld,
-    dots_hyphens,
-    lookalike_subdomain,
-    long_url,
-    dangerous_keyword,
     url_shortener,
 )
 
+# Presentation order follows proposal Table 1.
 INDICATORS = [
     at_symbol,
     raw_ip,
@@ -33,31 +34,36 @@ INDICATORS = [
 
 
 def classify(url: str) -> dict:
-    """
-    Run all 8 indicator DFAs against the URL, sum their weights, and
-    return a dict with the score, classification, and which indicators
-    were triggered (the "trace" the proposal promises to show).
-    """
-    triggered = []
+    """Run all eight DFAs and return the score, verdict and full traces."""
+    raw = (url or "").strip()
+    triggered: list[str] = []
+    details: list[dict] = []
     score = 0
 
     for indicator in INDICATORS:
-        if indicator.run(url):
+        trace = indicator.trace(raw)
+        if trace.accepted:
             triggered.append(indicator.NAME)
             score += indicator.WEIGHT
 
-    if score < 50:
-        classification = "Safe"
-    elif score < 65:
-        classification = "Suspicious"
-    elif score < 75:
-        classification = "Highly Suspicious"
-    else:
-        classification = "High Risk"
+        details.append(
+            {
+                "key": indicator.KEY,
+                "name": indicator.NAME,
+                "weight": indicator.WEIGHT,
+                "accepted": trace.accepted,
+                "input": trace.text,
+                "final_state": trace.final_state,
+                "trace": trace,
+            }
+        )
 
     return {
-        "url": url,
+        "url": raw,
         "score": score,
-        "classification": classification,
+        "score_max": MAX_SCORE,
+        "classification": classify_score(score),
         "triggered": triggered,
+        "indicators": details,
+        "weights": WEIGHTS,
     }
