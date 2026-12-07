@@ -7,6 +7,9 @@ looking for a different lexical phishing pattern. Their fixed weights are
 summed into a risk score, and the web interface shows every state transition
 that produced the verdict — not just the final answer.
 
+It runs as a local web app, a command-line tool, or a standalone Windows
+desktop executable.
+
 Course project for **COSC 302 – Automata and Language Theory**, Polytechnic
 University of the Philippines – Sta. Mesa, A.Y. 2026–2027.
 
@@ -32,6 +35,34 @@ python main.py "https://a.com@b.com/"
 
 The app binds to `127.0.0.1` only. It never fetches the URL, resolves DNS, or
 stores the input.
+
+## Windows desktop app
+
+If you need a double-clickable app instead of a terminal plus browser, the same
+Flask UI runs inside a native pywebview window.
+
+Run it from source:
+
+```powershell
+python -m pip install -r requirements-desktop.txt
+python desktop.py
+```
+
+Build the standalone executable:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build_exe.ps1
+```
+
+The output is **`dist\PhishDFA.exe`** — no Python installation is needed on the
+target machine. The first launch of the one-file build takes a few seconds while
+it unpacks.
+
+The desktop launcher starts Flask on a random loopback port, so it can run even
+if `python app.py` is already using port 5000. It requires the Microsoft Edge
+WebView2 runtime, which is present on current Windows 10 and Windows 11
+installations. Because the executable is unsigned, Windows SmartScreen may ask
+you to confirm the first launch.
 
 ## What the web page shows
 
@@ -146,6 +177,10 @@ config.py                  reference lists, weights, thresholds
 classifier.py              runs the eight DFAs and sums the weights
 app.py                     Flask web interface
 main.py                    command-line interface
+desktop.py                 native pywebview desktop launcher
+build_exe.ps1              builds dist\PhishDFA.exe
+requirements-desktop.txt   pywebview and PyInstaller dependencies
+assets/phishdfa.ico        desktop app icon
 test_detector.py           one-command test + sample report
 dfas/
   base.py                  DFA engine, Trace, trie helper

@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Desktop window and executable packaging
+pywebview>=6.2,<7
+pyinstaller>=6.22,<7

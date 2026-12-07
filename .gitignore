@@ -9,3 +9,8 @@ venv/
 Thumbs.db
 detector_out.txt
 instance/
+
+# PyInstaller
+build/
+dist/
+*.spec

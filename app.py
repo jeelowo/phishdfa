@@ -6,16 +6,29 @@ then open http://127.0.0.1:5000
 
 The page is server-rendered on purpose: no build step, no CDN, and the URL is
 never sent anywhere except this local process.
+
+The same app object is embedded by ``desktop.py`` and frozen into
+``PhishDFA.exe``; the explicit template/static folders below let Flask find
+them inside the PyInstaller bundle.
 """
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
 
 from flask import Flask, render_template, request
 
 from classifier import INDICATORS, classify
 from config import MAX_INPUT_LENGTH
 
-app = Flask(__name__)
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
 SAMPLES = [
