@@ -264,25 +264,104 @@ code,
 
 .field button:hover { background: var(--accent); }
 
-.samples {
+.sample-library {
   margin: 16px 0 0;
-  font-size: 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.sample-library summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.samples > span {
-  margin-right: 10px;
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 600;
-}
+.sample-library summary::-webkit-details-marker { display: none; }
 
-.samples a {
+.sample-library summary::after {
+  content: "+";
+  flex: none;
+  font-size: 14px;
+  line-height: 1;
   color: var(--accent);
-  text-decoration-color: var(--accent);
 }
 
-.samples a:hover { color: var(--ink); }
+.sample-library[open] summary::after { content: "−"; }
+
+.sample-library summary:hover { color: var(--ink); }
+
+.sample-library[open] summary {
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.sample-summary-label { color: var(--ink); }
+
+.sample-summary-count {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sample-groups {
+  padding: 2px 14px 16px;
+}
+
+.sample-group h4 {
+  margin: 16px 0 7px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sample-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sample-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+
+.sample-list a:hover,
+.sample-list a:focus-visible {
+  border-color: var(--rule);
+  background: #fbfbfa;
+  outline: none;
+}
+
+.sample-label {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.sample-list code {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
 
 .error {
   margin: 18px 0 0;

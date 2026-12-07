@@ -35,13 +35,82 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 # Apply settings saved from a previous run before serving anything.
 settings.bootstrap()
 
-SAMPLES = [
-    ("@ in authority", "https://a.com@b.com/"),
-    ("IP + keyword", "http://192.168.1.1/login"),
-    ("Lookalike", "https://paypal-secure.example.com/login"),
-    ("Shortener", "https://bit.ly/abc123"),
-    ("Clean", "https://www.google.com"),
+_LONG_PATH = "a" * 80
+
+# Grouped so the page can put every example behind one collapsible panel.
+# Each entry is (short label, URL); the URL is only ever analyzed locally.
+#
+# Every sample is deliberately chosen so that no two share the same set of
+# triggered DFAs.  That makes the library a compact tour of the combinations
+# the detector can produce, instead of 25 variations of one verdict.  The
+# uniqueness is enforced by tests/test_samples.py.
+SAMPLE_GROUPS = [
+    (
+        "Authority and host tricks",
+        [
+            ("@ only", "https://a.com@b.com/"),
+            ("@ + keyword", "https://paypal.com@billing-check.example/login"),
+            ("Raw IPv4 only", "https://192.168.1.1/"),
+            ("@ + IPv4 + keyword", "https://netflix.com@10.0.0.5/login"),
+        ],
+    ),
+    (
+        "Lookalike and brand abuse",
+        [
+            ("Lookalike only", "https://paypal-secure.example.com/"),
+            ("Lookalike + keyword", "https://gcash-verify.example.com/account"),
+            ("Lookalike + dots", "https://paypal-secure.a.b.example.com/"),
+            ("Lookalike + long", f"https://apple-account.example.com/{_LONG_PATH}"),
+        ],
+    ),
+    (
+        "Suspicious TLDs",
+        [
+            ("TLD only", "https://example.tk/"),
+            ("TLD + keyword", "https://example.icu/login"),
+            ("TLD + dots", "https://a-b-c.example.tk/"),
+            ("TLD + lookalike", "https://paypal-login.example.icu/"),
+        ],
+    ),
+    (
+        "URL shorteners",
+        [
+            ("Shortener only", "https://bit.ly/abc123"),
+            ("Shortener + keyword", "https://t.ly/login"),
+            ("Shortener + long", f"https://cutt.ly/{_LONG_PATH}"),
+            ("@ + shortener", "https://a.com@shorturl.at/abc"),
+        ],
+    ),
+    (
+        "Structure and length",
+        [
+            ("Dots only", "https://a-b-c.example.com/"),
+            ("Long only", f"https://example.com/{_LONG_PATH}"),
+            ("Long + keyword", f"https://example.com/{_LONG_PATH}/login"),
+            ("Long + TLD", f"https://example.tk/{_LONG_PATH}"),
+        ],
+    ),
+    (
+        "Combined chains",
+        [
+            ("@ + TLD", "https://a.com@example.tk/"),
+            ("Lookalike + TLD + keyword", "https://unionbank-login.example.sbs/verify"),
+            (
+                "Full chain",
+                "https://paypal.com@paypal-secure.example.tk/login/verify?update=1",
+            ),
+        ],
+    ),
+    (
+        "Controls",
+        [
+            ("Clean", "https://www.google.com"),
+            ("Real brand + keyword", "https://www.paypal.com/signin"),
+        ],
+    ),
 ]
+
+SAMPLE_COUNT = sum(len(items) for _, items in SAMPLE_GROUPS)
 
 
 def _rules() -> list[tuple[str, int, str]]:
@@ -56,7 +125,8 @@ def _render(url: str = "", result: dict | None = None, error: str | None = None)
             url=url,
             result=result,
             error=error,
-            samples=SAMPLES,
+            sample_groups=SAMPLE_GROUPS,
+            sample_count=SAMPLE_COUNT,
             rules=_rules(),
             indicator_count=len(INDICATORS),
             thresholds={

@@ -45,12 +45,29 @@
           <p class="error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <p class="samples">
-          <span>Samples</span>
-          {% for label, sample in samples %}
-            <a href="{{ url_for('index', url=sample) }}">{{ label }}</a>{% if not loop.last %},{% endif %}
-          {% endfor %}
-        </p>
+        <details class="sample-library">
+          <summary>
+            <span class="sample-summary-label">Sample URLs</span>
+            <span class="sample-summary-count">{{ sample_count }} examples</span>
+          </summary>
+          <div class="sample-groups">
+            {% for category, items in sample_groups %}
+              <section class="sample-group">
+                <h4>{{ category }}</h4>
+                <ul class="sample-list">
+                  {% for label, sample in items %}
+                    <li>
+                      <a href="{{ url_for('index', url=sample) }}">
+                        <span class="sample-label">{{ label }}</span>
+                        <code>{{ sample }}</code>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </section>
+            {% endfor %}
+          </div>
+        </details>
       </div>
 
       <figure class="intro-figure url-anatomy">
