@@ -138,7 +138,7 @@ class SubdomainTrieDFA(DFA):
 
 DFA = SubdomainTrieDFA(name=NAME, patterns=LOOKALIKE_LABELS)
 
-DIAGRAM = """stateDiagram-v2
+DIAGRAM = f"""stateDiagram-v2
     state "paypal-secure (accepting)" as secure
     [*] --> root
     root --> p: p
@@ -156,7 +156,7 @@ DIAGRAM = """stateDiagram-v2
     secur --> secure: e
     root --> root: dot
     secure --> root: dot
-    note right of secure: 32 labels are generated from 4 brands x 4 terms x 2 orders
+    note right of secure: {len(LOOKALIKE_LABELS)} labels are generated from {len(BRAND_NAMES)} brands x {len(MISLEADING_TERMS)} terms x 2 orders
     note left of root: every state also has a dead transition (not drawn) that resets on dot
 """
 

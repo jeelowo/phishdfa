@@ -170,11 +170,26 @@ python -m unittest discover -s tests -v
 `config.py` is the group's decision point. The current values are seeded from
 proposal Table 1 and from the constants that were already in the scaffold:
 
-- suspicious TLDs: `tk`, `zip`, `xyz`, `ru`
-- dangerous keywords: `login`, `verify`, `update`, `secure`, `account`
-- brands: `paypal`, `gcash`, `bdo`, `bpi`
-- misleading terms: `secure`, `verify`, `login`, `account`
-- shorteners: `bit.ly`, `tinyurl.com`, `t.co`
+- suspicious TLDs: `bond`, `cc`, `cfd`, `click`, `icu`, `live`, `online`,
+  `pro`, `ru`, `sbs`, `shop`, `tk`, `top`, `vip`, `win`, `xin`, `xyz`, `zip`
+- brands: `amazon`, `apple`, `bdo`, `bpi`, `egovph`, `facebook`, `gcash`,
+  `google`, `landbank`, `lazada`, `lbc`, `maya`, `metrobank`, `microsoft`,
+  `netflix`, `pagibig`, `paypal`, `philhealth`, `shopee`, `sss`, `unionbank`
+- misleading terms: `account`, `billing`, `claim`, `confirm`, `login`, `otp`,
+  `password`, `promo`, `reward`, `secure`, `signin`, `support`, `verify`,
+  `wallet`
+- dangerous keywords: `account`, `billing`, `claim`, `confirm`, `login`, `otp`,
+  `password`, `promo`, `reward`, `secure`, `signin`, `support`, `update`,
+  `verify`, `wallet`
+- shorteners: `bit.ly`, `cutt.ly`, `goo.su`, `is.gd`, `kn8.site`, `loom.ly`,
+  `qrco.de`, `rebrand.ly`, `shortener.space`, `shorter.gg`, `shorturl.at`,
+  `t.co`, `t.ly`, `tinyurl.com`, `vt7.site`
+
+The suspicious-TLD additions come from phishing-domain volume and abuse-score
+rankings for May 2025 - Apr 2026. They deliberately exclude `com`, `net`,
+`org` and `info`: those rank high only because they are huge, so flagging
+them would mark almost every legitimate URL. The original seeds (`tk`, `zip`,
+`ru`) are kept, though that ranking data does not cover them.
 
 Two things are worth deciding before the final demonstration:
 

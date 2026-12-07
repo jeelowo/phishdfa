@@ -6,10 +6,11 @@ Operational rule (Table 1)
 Automaton
 ---------
 The final label is run through a trie DFA whose accepting states are exactly
-the listed TLDs (``tk``, ``zip``, ``xyz``, ``ru``).  A mismatch sends the
-machine to the dead state, so ``example.tk`` is accepted while
-``example.tk.example.com`` is not: only the last label is ever fed to the
-machine, and that label is ``com``.
+the listed TLDs in ``config.SUSPICIOUS_TLDS``.  The diagram below shows
+``tk``, ``zip``, ``xyz`` and ``ru`` as representative branches; every other
+listed TLD has the same shape.  A mismatch sends the machine to the dead
+state, so ``example.tk`` is accepted while ``example.tk.example.com`` is not:
+only the last label is ever fed to the machine, and that label is ``com``.
 
 The list itself lives in ``config.SUSPICIOUS_TLDS`` so the group can change
 it in one place.

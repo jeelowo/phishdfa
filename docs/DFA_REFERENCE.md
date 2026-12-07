@@ -152,7 +152,7 @@ stateDiagram-v2
 
 ## 6. Suspicious TLD
 
-**Weight:** +15 &nbsp;·&nbsp; **Reads:** the final label of the host &nbsp;·&nbsp; **States:** 12 (trie prefixes + dead)
+**Weight:** +15 &nbsp;·&nbsp; **Reads:** the final label of the host &nbsp;·&nbsp; **States:** 56 (trie prefixes + dead)
 
 **Operational rule.** Flag when the final host label is in the agreed TLD list.
 
@@ -169,34 +169,55 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
   - `∅` — dead state
 - **Σ** — letters of the final host label.
 - **q₀** — `ε`.
-- **F** — {tk, zip, xyz, ru}.
+- **F** — {bond, cc, cfd, click, icu, live, online, pro, ru, sbs, shop, tk, top, vip, win, xin, xyz, zip}.
 
 ### Transition table
 
 | From | Symbol | To |
 |---|---|---|
+| ε | b | b |
+| ε | c | c |
+| ε | i | i |
+| ε | l | l |
+| ε | o | o |
+| ε | p | p |
 | ε | r | r |
+| ε | s | s |
 | ε | t | t |
+| ε | v | v |
+| ε | w | w |
 | ε | x | x |
 | ε | z | z |
 | ε | other | ∅ |
-| r | u | ru |
-| r | other | ∅ |
-| ru | other | ∅ |
-| t | k | tk |
-| t | other | ∅ |
-| tk | other | ∅ |
-| x | y | xy |
-| x | other | ∅ |
-| xy | z | xyz |
-| xy | other | ∅ |
-| xyz | other | ∅ |
-| z | i | zi |
+| b | o | bo |
+| b | other | ∅ |
+| bo | n | bon |
+| bo | other | ∅ |
+| bon | d | bond |
+| bon | other | ∅ |
+| bond | other | ∅ |
+| c | c | cc |
+| c | f | cf |
+| c | l | cl |
+| c | other | ∅ |
+| cc | other | ∅ |
+| cf | d | cfd |
+| cf | other | ∅ |
+| cfd | other | ∅ |
+| cl | i | cli |
+| cl | other | ∅ |
+| cli | c | clic |
+| cli | other | ∅ |
+| clic | k | click |
+| clic | other | ∅ |
+| … | … | … |
 | z | other | ∅ |
 | zi | p | zip |
 | zi | other | ∅ |
 | zip | other | ∅ |
 | ∅ | any | ∅ |
+
+Showing 40 of 110 rows. The full table is in [`tables/suspicious_tld.csv`](tables/suspicious_tld.csv).
 
 ### State diagram
 
@@ -236,7 +257,7 @@ stateDiagram-v2
 
 **Weight:** +10 &nbsp;·&nbsp; **Reads:** the host &nbsp;·&nbsp; **States:** 15
 
-**Operational rule.** Flag when the host has more than 3 dots or more than 1 hyphen.
+**Operational rule.** Flag when the host has more than 3 dots or more than 1 hyphens.
 
 ### Formal definition
 
@@ -329,7 +350,7 @@ stateDiagram-v2
 
 ## 8. Lookalike subdomain
 
-**Weight:** +30 &nbsp;·&nbsp; **Reads:** the subdomain (all labels left of the last two) &nbsp;·&nbsp; **States:** 420 (trie prefixes × the found bit)
+**Weight:** +30 &nbsp;·&nbsp; **Reads:** the subdomain (all labels left of the last two) &nbsp;·&nbsp; **States:** 7,092 (trie prefixes × the found bit)
 
 **Operational rule.** Flag when a subdomain label combines a brand name with a misleading term.
 
@@ -357,43 +378,43 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
 | ∅ +M | other | ∅ +M |
 | ε | a | a |
 | ε | b | b |
+| ε | c | c |
+| ε | e | e |
+| ε | f | f |
 | ε | g | g |
 | ε | l | l |
+| ε | m | m |
+| ε | n | n |
+| ε | o | o |
 | ε | p | p |
+| ε | r | r |
 | ε | s | s |
+| ε | u | u |
 | ε | v | v |
+| ε | w | w |
 | ε | . | ε |
 | ε | other | ∅ |
 | ε +M | a | a +M |
 | ε +M | b | b +M |
+| ε +M | c | c +M |
+| ε +M | e | e +M |
+| ε +M | f | f +M |
 | ε +M | g | g +M |
 | ε +M | l | l +M |
+| ε +M | m | m +M |
+| ε +M | n | n +M |
+| ε +M | o | o +M |
 | ε +M | p | p +M |
+| ε +M | r | r +M |
 | ε +M | s | s +M |
-| ε +M | v | v +M |
-| ε +M | . | ε +M |
-| ε +M | other | ∅ +M |
-| a | c | ac |
-| a | . | ε |
-| a | other | ∅ |
-| a +M | c | ac +M |
-| a +M | . | ε +M |
-| a +M | other | ∅ +M |
-| ac | c | acc |
-| ac | . | ε |
-| ac | other | ∅ |
-| ac +M | c | acc +M |
-| ac +M | . | ε +M |
-| ac +M | other | ∅ +M |
-| acc | o | acco |
 | … | … | … |
-| verify-paypa +M | other | ∅ +M |
-| verify-paypal | . | ε +M |
-| verify-paypal | other | ∅ |
-| verify-paypal +M | . | ε +M |
-| verify-paypal +M | other | ∅ +M |
+| wallet-unionban +M | other | ∅ +M |
+| wallet-unionbank | . | ε +M |
+| wallet-unionbank | other | ∅ |
+| wallet-unionbank +M | . | ε +M |
+| wallet-unionbank +M | other | ∅ +M |
 
-Showing 40 of 1256 rows. The full table is in [`tables/lookalike_subdomain.csv`](tables/lookalike_subdomain.csv).
+Showing 40 of 21272 rows. The full table is in [`tables/lookalike_subdomain.csv`](tables/lookalike_subdomain.csv).
 
 ### State diagram
 
@@ -416,7 +437,7 @@ stateDiagram-v2
     secur --> secure: e
     root --> root: dot
     secure --> root: dot
-    note right of secure: 32 labels are generated from 4 brands x 4 terms x 2 orders
+    note right of secure: 588 labels are generated from 21 brands x 14 terms x 2 orders
     note left of root: every state also has a dead transition (not drawn) that resets on dot
 ```
 
@@ -501,7 +522,7 @@ stateDiagram-v2
 
 ## 10. Dangerous keyword
 
-**Weight:** +15 &nbsp;·&nbsp; **Reads:** path + '?' + query, lowercased &nbsp;·&nbsp; **States:** 32 (trie prefixes + the ✓ sink)
+**Weight:** +15 &nbsp;·&nbsp; **Reads:** path + '?' + query, lowercased &nbsp;·&nbsp; **States:** 88 (trie prefixes + the ✓ sink)
 
 **Operational rule.** Flag when the path or query contains a listed word.
 
@@ -522,35 +543,48 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
 | From | Symbol | To |
 |---|---|---|
 | ε | a | a |
+| ε | b | b |
+| ε | c | c |
 | ε | l | l |
+| ε | o | o |
+| ε | p | p |
+| ε | r | r |
 | ε | s | s |
 | ε | u | u |
 | ε | v | v |
+| ε | w | w |
 | a | c | ac |
 | ac | c | acc |
 | acc | o | acco |
 | acco | u | accou |
 | accou | n | accoun |
 | accoun | t | account |
+| b | i | bi |
+| bi | l | bil |
+| bil | l | bill |
+| bill | i | billi |
+| billi | n | billin |
+| billin | g | billing |
+| c | l | cl |
+| c | o | co |
+| cl | a | cla |
+| cla | i | clai |
+| clai | m | claim |
+| co | n | con |
+| con | f | conf |
+| conf | i | confi |
+| confi | r | confir |
+| confir | m | confirm |
 | l | o | lo |
 | lo | g | log |
-| log | i | logi |
-| logi | n | login |
-| s | e | se |
-| se | c | sec |
-| sec | u | secu |
-| secu | r | secur |
-| secur | e | secure |
-| u | p | up |
-| up | d | upd |
-| upd | a | upda |
-| upda | t | updat |
-| updat | e | update |
-| v | e | ve |
-| ve | r | ver |
-| ver | i | veri |
-| veri | f | verif |
-| verif | y | verify |
+| … | … | … |
+| w | a | wa |
+| wa | l | wal |
+| wal | l | wall |
+| wall | e | walle |
+| walle | t | wallet |
+
+Showing 40 of 86 rows. The full table is in [`tables/dangerous_keyword.csv`](tables/dangerous_keyword.csv).
 
 This is the trie part of the table. Mismatches follow the failure links below, which is what makes the machine deterministic without re-reading input.
 
@@ -559,25 +593,25 @@ This is the trie part of the table. Mismatches follow the failure links below, w
 | State | Fail to |
 |---|---|
 | a | ε |
+| b | ε |
+| c | ε |
 | l | ε |
+| o | ε |
+| p | ε |
+| r | ε |
 | s | ε |
 | u | ε |
 | v | ε |
-| ac | ε |
-| lo | ε |
-| se | ε |
-| up | ε |
-| ve | ε |
-| acc | ε |
-| log | ε |
-| sec | ε |
-| upd | ε |
-| ver | ε |
-| acco | ε |
-| logi | ε |
-| secu | u |
-| upda | a |
-| veri | ε |
+| w | ε |
+| ac | c |
+| bi | ε |
+| cl | l |
+| co | o |
+| lo | o |
+| ot | ε |
+| pa | a |
+| pr | r |
+| re | ε |
 
 _(first 20 shown; the rest are in the code)_
 
@@ -607,7 +641,7 @@ stateDiagram-v2
 
 ## 11. URL shortener
 
-**Weight:** +15 &nbsp;·&nbsp; **Reads:** the host, with a leading www. removed &nbsp;·&nbsp; **States:** 22 (trie prefixes + dead)
+**Weight:** +15 &nbsp;·&nbsp; **Reads:** the host, with a leading www. removed &nbsp;·&nbsp; **States:** 107 (trie prefixes + dead)
 
 **Operational rule.** Flag when the host is a known shortener.
 
@@ -621,14 +655,23 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
   - `∅` — dead state
 - **Σ** — letters, digits, '.' and every other host character.
 - **q₀** — `ε`.
-- **F** — {bit.ly, tinyurl.com, t.co}.
+- **F** — {bit.ly, cutt.ly, goo.su, is.gd, kn8.site, loom.ly, qrco.de, rebrand.ly, shortener.space, shorter.gg, shorturl.at, t.co, t.ly, tinyurl.com, vt7.site}.
 
 ### Transition table
 
 | From | Symbol | To |
 |---|---|---|
 | ε | b | b |
+| ε | c | c |
+| ε | g | g |
+| ε | i | i |
+| ε | k | k |
+| ε | l | l |
+| ε | q | q |
+| ε | r | r |
+| ε | s | s |
 | ε | t | t |
+| ε | v | v |
 | ε | other | ∅ |
 | b | i | bi |
 | b | other | ∅ |
@@ -641,35 +684,26 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
 | bit.l | y | bit.ly |
 | bit.l | other | ∅ |
 | bit.ly | other | ∅ |
-| t | . | t. |
-| t | i | ti |
-| t | other | ∅ |
-| t. | c | t.c |
-| t. | other | ∅ |
-| t.c | o | t.co |
-| t.c | other | ∅ |
-| t.co | other | ∅ |
-| ti | n | tin |
-| ti | other | ∅ |
-| tin | y | tiny |
-| tin | other | ∅ |
-| tiny | u | tinyu |
-| tiny | other | ∅ |
-| tinyu | r | tinyur |
-| tinyu | other | ∅ |
-| tinyur | l | tinyurl |
-| tinyur | other | ∅ |
-| tinyurl | . | tinyurl. |
-| tinyurl | other | ∅ |
-| tinyurl. | c | tinyurl.c |
+| c | u | cu |
+| c | other | ∅ |
+| cu | t | cut |
+| cu | other | ∅ |
+| cut | t | cutt |
+| cut | other | ∅ |
+| cutt | . | cutt. |
+| cutt | other | ∅ |
+| cutt. | l | cutt.l |
+| cutt. | other | ∅ |
+| cutt.l | y | cutt.ly |
+| cutt.l | other | ∅ |
 | … | … | … |
-| tinyurl.c | other | ∅ |
-| tinyurl.co | m | tinyurl.com |
-| tinyurl.co | other | ∅ |
-| tinyurl.com | other | ∅ |
+| vt7.si | other | ∅ |
+| vt7.sit | e | vt7.site |
+| vt7.sit | other | ∅ |
+| vt7.site | other | ∅ |
 | ∅ | any | ∅ |
 
-Showing 40 of 42 rows. The full table is in [`tables/url_shortener.csv`](tables/url_shortener.csv).
+Showing 40 of 212 rows. The full table is in [`tables/url_shortener.csv`](tables/url_shortener.csv).
 
 ### State diagram
 
