@@ -2,24 +2,33 @@
 
 **DFA-Based Phishing URL Detector** · COSC 302 — Automata and Language Theory · Polytechnic University of the Philippines – Sta. Mesa
 
-_Generated from the code on 2026-12-07._
+_Generated from the code on 2026-12-08._
 
 Every table, state diagram and trace below is produced by `python docs/generate.py` from the same objects the web application uses. Regenerate this file after changing any automaton.
+
+Text pseudocode for the engine and all eight automata: [`PSEUDOCODE.md`](PSEUDOCODE.md).
 
 ## 1. Architecture
 
 ```mermaid
 flowchart LR
+    CFG["config.py defaults"] --> ACTIVE["settings.py applied config"]
+    JSON["settings.json overrides"] --> ACTIVE
+    ACTIVE --> D1["8 indicator DFAs"]
     U["URL string"] --> P["parse_url()"]
-    P --> H["host, path + query"]
-    H --> D1["8 indicator DFAs"]
+    P --> H["host / path + query"]
+    H --> D1
     D1 --> W["accepted weights"]
     W --> S["score S"]
     S --> C{"classify_score(S)"}
     C --> V["Safe / Suspicious / Highly Suspicious / High Risk"]
+    UI["Flask UI<br/>/ · /analyze · /settings"] --> P
+    UI --> ACTIVE
+    SAMPLE["sample URL library<br/>app.py SAMPLE_GROUPS"] --> UI
+    DESK["desktop.py / PhishDFA.exe"] --> UI
 ```
 
-The parser performs no network access. Each DFA reads only the portion named in proposal Table 1, and the classifier sums the weights of the machines that accept.
+Runtime configuration is layered: `config.py` holds the checked-in defaults, while `settings.py` loads the per-user JSON overrides, validates them, and applies them to the live config and DFA modules. `app.py` exposes `/`, `/analyze`, `/settings`, and `/settings/reset`, and serves the sample URL library from `SAMPLE_GROUPS`. `desktop.py` embeds the same Flask app in pywebview for the Windows executable. The parser performs no network access. Each DFA reads only the portion named in proposal Table 1, and the classifier sums the weights of the machines that accept.
 
 ## 2. Formal model
 

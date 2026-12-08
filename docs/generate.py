@@ -355,22 +355,40 @@ def main() -> None:
         "uses. Regenerate this file after changing any automaton."
     )
     lines.append("")
+    lines.append(
+        "Text pseudocode for the engine and all eight automata: "
+        "[`PSEUDOCODE.md`](PSEUDOCODE.md)."
+    )
+    lines.append("")
     lines.append("## 1. Architecture")
     lines.append("")
     lines.append(
         "```mermaid\n"
         "flowchart LR\n"
+        "    CFG[\"config.py defaults\"] --> ACTIVE[\"settings.py applied config\"]\n"
+        "    JSON[\"settings.json overrides\"] --> ACTIVE\n"
+        "    ACTIVE --> D1[\"8 indicator DFAs\"]\n"
         "    U[\"URL string\"] --> P[\"parse_url()\"]\n"
-        "    P --> H[\"host, path + query\"]\n"
-        "    H --> D1[\"8 indicator DFAs\"]\n"
+        "    P --> H[\"host / path + query\"]\n"
+        "    H --> D1\n"
         "    D1 --> W[\"accepted weights\"]\n"
         "    W --> S[\"score S\"]\n"
         "    S --> C{\"classify_score(S)\"}\n"
         "    C --> V[\"Safe / Suspicious / Highly Suspicious / High Risk\"]\n"
+        "    UI[\"Flask UI<br/>/ · /analyze · /settings\"] --> P\n"
+        "    UI --> ACTIVE\n"
+        "    SAMPLE[\"sample URL library<br/>app.py SAMPLE_GROUPS\"] --> UI\n"
+        "    DESK[\"desktop.py / PhishDFA.exe\"] --> UI\n"
         "```"
     )
     lines.append("")
     lines.append(
+        "Runtime configuration is layered: `config.py` holds the checked-in "
+        "defaults, while `settings.py` loads the per-user JSON overrides, "
+        "validates them, and applies them to the live config and DFA modules. "
+        "`app.py` exposes `/`, `/analyze`, `/settings`, and `/settings/reset`, "
+        "and serves the sample URL library from `SAMPLE_GROUPS`. `desktop.py` "
+        "embeds the same Flask app in pywebview for the Windows executable. "
         "The parser performs no network access. Each DFA reads only the portion "
         "named in proposal Table 1, and the classifier sums the weights of the "
         "machines that accept."

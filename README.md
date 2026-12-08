@@ -92,6 +92,17 @@ For each analyzed URL the page displays:
 Because the page and the written documentation call the same
 `module.trace(url)` functions, the traces cannot drift apart.
 
+## Architecture
+
+`config.py` holds the checked-in defaults. `settings.py` loads and validates
+the per-user JSON overrides and applies them to the active config and the eight
+DFAs. `app.py` serves the URL form, `/analyze`, `/settings`, and the sample URL
+library; `classifier.py` sums the accepted weights. `desktop.py` embeds the same
+Flask app in a pywebview window for `PhishDFA.exe`.
+
+See [`docs/DFA_REFERENCE.md#1-architecture`](docs/DFA_REFERENCE.md#1-architecture)
+for the diagram.
+
 ## How the verdict is computed
 
 | # | Indicator | Reads | Weight |
@@ -141,6 +152,8 @@ one-line `in` check.
   classifier automaton.
 - [`docs/TRACE_at_sign.md`](docs/TRACE_at_sign.md) — the hand trace of
   `https://a.com@b.com/` through the `@` DFA.
+- [`docs/PSEUDOCODE.md`](docs/PSEUDOCODE.md) — pseudocode for the engine,
+  parser, all eight DFAs, and the classifier.
 - [`docs/tables/`](docs/tables/) — one CSV of every transition per automaton.
 
 Regenerate all of it from the current code:
@@ -224,6 +237,7 @@ docs/
   generate.py              builds the reference docs from the code
   DFA_REFERENCE.md         generated formal documentation
   TRACE_at_sign.md         generated hand trace
+  PSEUDOCODE.md            text pseudocode for the engine and automata
   tables/*.csv             generated transition tables
 templates/index.html       server-rendered UI
 templates/settings.html    runtime settings page
