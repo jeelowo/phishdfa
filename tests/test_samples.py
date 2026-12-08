@@ -6,10 +6,22 @@ well formed and that the analyzer can classify it without raising.
 
 from __future__ import annotations
 
+import os
+import tempfile
 import unittest
+from pathlib import Path
 
-from app import SAMPLE_COUNT, SAMPLE_GROUPS, app
-from classifier import classify
+import settings
+
+# Importing app calls settings.bootstrap().  Point it at a missing file so the
+# suite always exercises the checked-in defaults, not whatever the developer
+# last saved from the Settings page.
+_TEST_SETTINGS = Path(tempfile.gettempdir()) / "phishdfa-tests-no-overrides.json"
+_TEST_SETTINGS.unlink(missing_ok=True)
+os.environ.setdefault(settings.ENV_PATH, str(_TEST_SETTINGS))
+
+from app import SAMPLE_COUNT, SAMPLE_GROUPS, app  # noqa: E402
+from classifier import classify  # noqa: E402
 
 
 class SampleLibraryTestCase(unittest.TestCase):
@@ -35,7 +47,13 @@ class SampleLibraryTestCase(unittest.TestCase):
                     self.assertLessEqual(result["score"], result["score_max"])
                     self.assertIn(
                         result["classification"],
-                        {"Safe", "Suspicious", "Highly Suspicious", "High Risk"},
+                        {
+                            "No flags detected",
+                            "Low Risk",
+                            "Suspicious",
+                            "Highly Suspicious",
+                            "High Risk",
+                        },
                     )
 
     def test_flag_combinations_are_unique(self) -> None:

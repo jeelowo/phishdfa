@@ -83,7 +83,7 @@ you to confirm the first launch.
 
 For each analyzed URL the page displays:
 
-- the cumulative score and one of four verdicts,
+- the cumulative score and the verdict, from No flags detected through High Risk,
 - which indicators accepted and how many points each contributed,
 - all eight automata, including the ones that rejected,
 - the input portion each DFA scanned,
@@ -109,7 +109,8 @@ Scores run from 0 to 150 (the sum of all weights). Thresholds are fixed:
 
 | Score | Classification |
 |---:|---|
-| `S < 50` | Safe |
+| `S = 0` | No flags detected |
+| `1 ≤ S < 50` | Low Risk |
 | `50 ≤ S < 65` | Suspicious |
 | `65 ≤ S < 75` | Highly Suspicious |
 | `S ≥ 75` | High Risk |
@@ -196,7 +197,7 @@ Two things are worth deciding before the final demonstration:
 1. **Lookalike labels** are generated as `brand-term` and `term-brand`, so
    `paypal-secure` and `secure-paypal` both match, but `paypalsecure` does not.
 2. **Calibration.** `https://paypal-secure.example.com/login` scores
-   30 + 15 = 45, which is still **Safe** under the proposal's thresholds.
+   30 + 15 = 45, which is still **Low Risk** under the proposal's thresholds.
    If the group wants that to escalate, the threshold or the lookalike weight
    has to change; the automata themselves are correct.
 
@@ -242,7 +243,7 @@ static/style.css           UI styling
   `paypal.secure` split across two labels is not matched.
 - Punycode labels (`xn--…`) always contain two hyphens, so the dots/hyphens
   rule flags them even when the destination is legitimate.
-- A **Safe** verdict means only that the score stayed below 50. It does not
+- A **Low Risk** verdict means only that the score stayed below 50. It does not
   certify that the link is legitimate.
 - Weights and thresholds are fixed policy choices, not learned parameters.
 

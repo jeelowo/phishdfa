@@ -6,7 +6,7 @@
   --rule-strong: #111111;
   --accent: #1a4fd6;
 
-  --safe: #5fe0a0;
+  --low-risk: #5fe0a0;
   --suspicious: #ffd166;
   --highly: #ff9f5a;
   --risk: #ff6b6b;
@@ -425,7 +425,12 @@ code,
   color: #ffffff;
 }
 
-.result.safe h2 { color: var(--safe); }
+.result.no-flags-detected h2 {
+  color: var(--low-risk);
+  font-size: clamp(32px, 5vw, 56px);
+}
+
+.result.low-risk h2 { color: var(--low-risk); }
 .result.suspicious h2 { color: var(--suspicious); }
 .result.highly-suspicious h2 { color: var(--highly); }
 .result.high-risk h2 { color: var(--risk); }
@@ -480,10 +485,11 @@ code,
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--safe);
+  background: var(--low-risk);
 }
 
-.result.safe .meter-fill { background: var(--safe); }
+.result.no-flags-detected .meter-fill,
+.result.low-risk .meter-fill { background: var(--low-risk); }
 .result.suspicious .meter-fill { background: var(--suspicious); }
 .result.highly-suspicious .meter-fill { background: var(--highly); }
 .result.high-risk .meter-fill { background: var(--risk); }

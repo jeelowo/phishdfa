@@ -2,7 +2,7 @@
 
 **DFA-Based Phishing URL Detector** · COSC 302 — Automata and Language Theory · Polytechnic University of the Philippines – Sta. Mesa
 
-_Generated from the code on 2026-12-07._
+_Generated from the code on 2026-12-08._
 
 Every table, state diagram and trace below is produced by `python docs/generate.py` from the same objects the web application uses. Regenerate this file after changing any automaton.
 
@@ -16,7 +16,7 @@ flowchart LR
     D1 --> W["accepted weights"]
     W --> S["score S"]
     S --> C{"classify_score(S)"}
-    C --> V["Safe / Suspicious / Highly Suspicious / High Risk"]
+    C --> V["No flags detected / Low Risk / Suspicious / Highly Suspicious / High Risk"]
 ```
 
 The parser performs no network access. Each DFA reads only the portion named in proposal Table 1, and the classifier sums the weights of the machines that accept.
@@ -740,32 +740,36 @@ stateDiagram-v2
 
 The top layer reads one symbol: the cumulative score $S = \sum W_i$ over the indicators that accepted.
 
-- **Q** = {q0, q1, q2, q3}
+- **Q** = {q0, q1, q2, q3, q4}
 - **Σ** = {0, 1, …, 150}
 - **q₀** = q0
-- **F** = {q1, q2, q3}
+- **F** = {q1, q2, q3, q4}
 
 | State | Meaning | Score band |
 |---|---|---|
-| q0 | Safe | S < 50 |
-| q1 | Suspicious | 50 ≤ S < 65 |
-| q2 | Highly Suspicious | 65 ≤ S < 75 |
-| q3 | High Risk | S ≥ 75 |
+| q0 | No flags detected | S = 0 |
+| q1 | Low Risk | 1 ≤ S < 50 |
+| q2 | Suspicious | 50 ≤ S < 65 |
+| q3 | Highly Suspicious | 65 ≤ S < 75 |
+| q4 | High Risk | S ≥ 75 |
 
 ```mermaid
 stateDiagram-v2
-    state "q1 Suspicious" as q1
-    state "q2 Highly Suspicious" as q2
-    state "q3 High Risk (accepting)" as q3
+    state "q0 No flags detected" as q0
+    state "q1 Low Risk" as q1
+    state "q2 Suspicious" as q2
+    state "q3 Highly Suspicious" as q3
+    state "q4 High Risk (accepting)" as q4
     [*] --> q0
-    q0 --> q0: below 50
-    q0 --> q1: 50 to 64
-    q0 --> q2: 65 to 74
-    q0 --> q3: 75 or more
-    note right of q0: q0 is non-accepting, so Safe is a rejecting verdict
+    q0 --> q0: score stays 0
+    q0 --> q1: 1 to 49
+    q0 --> q2: 50 to 64
+    q0 --> q3: 65 to 74
+    q0 --> q4: 75 or more
+    note right of q0: q0 is non-accepting: no indicator added weight
 ```
 
-The implementation is the equivalent `if/elif` chain in `config.classify_score`: a single state is computed from S, which is exactly what a one-symbol DFA transition does.
+The implementation is the equivalent `if/elif` chain in `config.classify_score`: a single state is computed from S, with S = 0 reported separately as No flags detected. That is exactly what a one-symbol DFA transition does.
 
 ## 13. Hand trace: `@` on `https://a.com@b.com/`
 
@@ -802,9 +806,9 @@ q0 → q0 → q0 → q0 → q0 → q0 → q0c → q0d → q1 → q1 → q1 → q
 
 **Result:** accepted = `True`, final state = `q2`.
 
-Running the full classifier on this URL gives **score 20 / 150**, classification **Safe**, triggered **@ in authority**.
+Running the full classifier on this URL gives **score 20 / 150**, classification **Low Risk**, triggered **@ in authority**.
 
-The `@` weight is 20 and the first threshold is 50, so a URL with only this indicator still lands in Safe. That is a consequence of the proposal's fixed weights, not a bug in the automaton: the trace shows the trick, but the score alone is not high enough to escalate. The group should decide in Week 1 whether that calibration is acceptable.
+The `@` weight is 20 and the first threshold is 50, so a URL with only this indicator still lands in Low Risk. That is a consequence of the proposal's fixed weights, not a bug in the automaton: the trace shows the trick, but the score alone is not high enough to escalate. The group should decide in Week 1 whether that calibration is acceptable.
 
 ### How this compares to the web page
 
@@ -821,15 +825,15 @@ The two views cannot disagree: both are rendered from the same `Trace` object. T
 
 | URL | Score | Verdict | Triggered |
 |---|---|---|---|
-| `https://www.google.com` | 0 | Safe | — |
+| `https://www.google.com` | 0 | No flags detected | — |
 | `https://netflix.com@10.0.0.5/` | 55 | Suspicious | @ in authority, Raw IPv4 host |
 | `http://192.168.1.1/login` | 50 | Suspicious | Raw IPv4 host, Dangerous keyword |
-| `https://example.tk/login` | 30 | Safe | Suspicious TLD, Dangerous keyword |
-| `https://paypal-secure.example.com/login` | 45 | Safe | Lookalike subdomain, Dangerous keyword |
-| `https://bit.ly/abc123` | 15 | Safe | URL shortener |
+| `https://example.tk/login` | 30 | Low Risk | Suspicious TLD, Dangerous keyword |
+| `https://paypal-secure.example.com/login` | 45 | Low Risk | Lookalike subdomain, Dangerous keyword |
+| `https://bit.ly/abc123` | 15 | Low Risk | URL shortener |
 | `https://paypal.com@paypal-secure.example.tk/login/verify?update=1` | 80 | High Risk | @ in authority, Suspicious TLD, Lookalike subdomain, Dangerous keyword |
 
-`https://paypal-secure.example.com/login` scores 45 (lookalike 30 + keyword 15) and is therefore Safe under the proposal's thresholds. This is the clearest calibration edge case in the current rule set. It is listed here on purpose so the group can decide whether to keep it, lower the first threshold, or raise the lookalike weight.
+`https://paypal-secure.example.com/login` scores 45 (lookalike 30 + keyword 15) and is therefore Low Risk under the proposal's thresholds. This is the clearest calibration edge case in the current rule set. It is listed here on purpose so the group can decide whether to keep it, lower the first threshold, or raise the lookalike weight.
 
 ## 15. Composition and determinism
 
@@ -843,7 +847,7 @@ The implementation runs the eight machines sequentially and sums their weights. 
 - The subdomain split assumes the last two labels are the registrable domain; no public-suffix list is shipped.
 - The lookalike list is a finite language generated from the two reference lists in `config.py`, not a homoglyph or edit-distance model. A label must contain both parts (`paypal-secure`); `paypal.secure` split across two labels is not matched.
 - Punycode labels (`xn--…`) always contain two hyphens, so the dots/hyphens rule flags them even when the destination is legitimate.
-- A Safe verdict means only that the weighted score stayed below 50; it does not certify that the destination is legitimate.
+- A Low Risk verdict means only that the weighted score stayed below 50; it does not certify that the destination is legitimate.
 - The reference lists and the weights are fixed policy decisions, not learned parameters.
 
 ## 17. Regenerating this document

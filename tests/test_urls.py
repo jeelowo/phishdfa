@@ -10,12 +10,12 @@ from classifier import classify
 
 # (url, expected_classification, expected_score)
 SAMPLE_URLS = [
-    ("https://www.google.com", "Safe", 0),
+    ("https://www.google.com", "No flags detected", 0),
     ("https://netflix.com@10.0.0.5/", "Suspicious", 55),
     ("http://192.168.1.1/login", "Suspicious", 50),
-    ("https://example.tk/login", "Safe", 30),
-    ("https://paypal-secure.example.com/login", "Safe", 45),
-    ("https://bit.ly/abc123", "Safe", 15),
+    ("https://example.tk/login", "Low Risk", 30),
+    ("https://paypal-secure.example.com/login", "Low Risk", 45),
+    ("https://bit.ly/abc123", "Low Risk", 15),
     ("https://paypal.com@paypal-secure.example.tk/login/verify?update=1", "High Risk", 80),
 ]
 

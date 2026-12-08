@@ -1,9 +1,10 @@
 """Classification automaton: aggregate the eight indicator DFAs.
 
 The classifier is the top layer of the design.  It runs every indicator,
-sums the fixed weights of the ones that accepted, and maps the total to one
-of four risk levels.  It also keeps each indicator's trace so the web page
-can explain *why* a URL received its score.
+sums the fixed weights of the ones that accepted, and maps the total to a
+verdict: "No flags detected" at zero, then Low Risk, Suspicious, Highly
+Suspicious and High Risk.  It also keeps each indicator's trace so the web
+page can explain *why* a URL received its score.
 """
 
 from __future__ import annotations

@@ -97,11 +97,11 @@
         <div class="result-copy">
           <h2>{{ result.classification }}</h2>
           <p>
-            {% if result.triggered %}
+            {% if result.score == 0 %}
+              No flags detected.
+            {% else %}
               {{ result.triggered|length }} of {{ indicator_count }} indicators accepted:
               {{ result.triggered|join(', ') }}.
-            {% else %}
-              No indicator accepted.
             {% endif %}
           </p>
         </div>
@@ -148,10 +148,11 @@
             </tfoot>
           </table>
           <p class="note">
-            Safe below {{ thresholds.safe }}. Suspicious from {{ thresholds.safe }}
-            to {{ thresholds.suspicious - 1 }}. Highly suspicious from
-            {{ thresholds.suspicious }} to {{ thresholds.highly_suspicious - 1 }}.
-            High risk from {{ thresholds.highly_suspicious }}.
+            No flags detected at 0. Low Risk below {{ thresholds.safe }}.
+            Suspicious from {{ thresholds.safe }} to {{ thresholds.suspicious - 1 }}.
+            Highly suspicious from {{ thresholds.suspicious }} to
+            {{ thresholds.highly_suspicious - 1 }}. High risk from
+            {{ thresholds.highly_suspicious }}.
           </p>
         </div>
       </section>
@@ -231,8 +232,9 @@
           </p>
           <p>
             <strong>Score</strong>
-            The weights of accepting machines are summed. Fixed thresholds map
-            the total to Safe, Suspicious, Highly Suspicious, or High Risk.
+            The weights of accepting machines are summed. A total of zero is
+            reported as No flags detected; fixed thresholds map positive totals
+            to Low Risk, Suspicious, Highly Suspicious, or High Risk.
           </p>
         </div>
       </section>
@@ -271,7 +273,7 @@
 
   <footer>
     <p>
-      Lexical analysis only. A Safe result means the score stayed below
+      Lexical analysis only. A Low Risk result means the score stayed below
       {{ thresholds.safe }}; it does not certify that the destination is
       legitimate.
     </p>

@@ -195,10 +195,10 @@ class TestShortener(unittest.TestCase):
 
 
 class TestClassifier(unittest.TestCase):
-    def test_clean_url_is_safe(self):
+    def test_clean_url_has_no_flags(self):
         result = classify("https://www.google.com")
         self.assertEqual(result["score"], 0)
-        self.assertEqual(result["classification"], "Safe")
+        self.assertEqual(result["classification"], "No flags detected")
         self.assertEqual(result["triggered"], [])
 
     def test_at_plus_ip_is_suspicious(self):
@@ -220,11 +220,11 @@ class TestClassifier(unittest.TestCase):
         self.assertEqual(result["score"], 80)
         self.assertEqual(result["classification"], "High Risk")
 
-    def test_lookalike_alone_is_still_safe_under_proposal_weights(self):
+    def test_lookalike_alone_is_still_low_risk_under_proposal_weights(self):
         # Documented calibration consequence: 30 + 15 = 45 < 50.
         result = classify("https://paypal-secure.example.com/login")
         self.assertEqual(result["score"], 45)
-        self.assertEqual(result["classification"], "Safe")
+        self.assertEqual(result["classification"], "Low Risk")
 
     def test_trace_is_exposed_for_every_indicator(self):
         result = classify("https://a.com@b.com/")

@@ -175,9 +175,16 @@ MAX_SCORE = sum(WEIGHTS.values())
 
 
 def classify_score(score: int) -> str:
-    """Map a cumulative score to one of the four risk levels."""
+    """Map a cumulative score to a verdict.
+
+    A score of zero is reported separately as "No flags detected" so the UI
+    never calls a URL "Low Risk" when nothing matched at all.  Any positive
+    score below ``SAFE_BELOW`` is the Low Risk band.
+    """
+    if score == 0:
+        return "No flags detected"
     if score < SAFE_BELOW:
-        return "Safe"
+        return "Low Risk"
     if score < SUSPICIOUS_BELOW:
         return "Suspicious"
     if score < HIGHLY_SUSPICIOUS_BELOW:

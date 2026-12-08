@@ -27,6 +27,6 @@ Input: `https://a.com@b.com/`
 
 Final state: `q2` · accepted: `True`
 
-Classifier: score **20 / 150**, **Safe**, triggered: @ in authority.
+Classifier: score **20 / 150**, **Low Risk**, triggered: @ in authority.
 
 The web page renders these same transition rows from the same `Trace` object.

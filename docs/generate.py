@@ -194,40 +194,47 @@ def classifier_section() -> list[str]:
     )
     lines.append("")
     lines.append(
-        "- **Q** = {q0, q1, q2, q3}\n"
+        "- **Q** = {q0, q1, q2, q3, q4}\n"
         "- **Σ** = {0, 1, …, 150}\n"
         "- **q₀** = q0\n"
-        "- **F** = {q1, q2, q3}"
+        "- **F** = {q1, q2, q3, q4}"
     )
     lines.append("")
     lines.append("| State | Meaning | Score band |")
     lines.append("|---|---|---|")
-    lines.append(f"| q0 | Safe | S < {SAFE_BELOW} |")
+    lines.append("| q0 | No flags detected | S = 0 |")
+    lines.append(f"| q1 | Low Risk | 1 ≤ S < {SAFE_BELOW} |")
     lines.append(
-        f"| q1 | Suspicious | {SAFE_BELOW} ≤ S < {SUSPICIOUS_BELOW} |"
+        f"| q2 | Suspicious | {SAFE_BELOW} ≤ S < {SUSPICIOUS_BELOW} |"
     )
     lines.append(
-        f"| q2 | Highly Suspicious | {SUSPICIOUS_BELOW} ≤ S < {HIGHLY_SUSPICIOUS_BELOW} |"
+        f"| q3 | Highly Suspicious | {SUSPICIOUS_BELOW} ≤ S < {HIGHLY_SUSPICIOUS_BELOW} |"
     )
-    lines.append(f"| q3 | High Risk | S ≥ {HIGHLY_SUSPICIOUS_BELOW} |")
+    lines.append(f"| q4 | High Risk | S ≥ {HIGHLY_SUSPICIOUS_BELOW} |")
     lines.append("")
     lines.append("```mermaid")
     lines.append("stateDiagram-v2")
-    lines.append("    state \"q1 Suspicious\" as q1")
-    lines.append("    state \"q2 Highly Suspicious\" as q2")
-    lines.append("    state \"q3 High Risk (accepting)\" as q3")
+    lines.append("    state \"q0 No flags detected\" as q0")
+    lines.append("    state \"q1 Low Risk\" as q1")
+    lines.append("    state \"q2 Suspicious\" as q2")
+    lines.append("    state \"q3 Highly Suspicious\" as q3")
+    lines.append("    state \"q4 High Risk (accepting)\" as q4")
     lines.append("    [*] --> q0")
-    lines.append("    q0 --> q0: below 50")
-    lines.append("    q0 --> q1: 50 to 64")
-    lines.append("    q0 --> q2: 65 to 74")
-    lines.append("    q0 --> q3: 75 or more")
-    lines.append("    note right of q0: q0 is non-accepting, so Safe is a rejecting verdict")
+    lines.append("    q0 --> q0: score stays 0")
+    lines.append("    q0 --> q1: 1 to 49")
+    lines.append("    q0 --> q2: 50 to 64")
+    lines.append("    q0 --> q3: 65 to 74")
+    lines.append("    q0 --> q4: 75 or more")
+    lines.append(
+        "    note right of q0: q0 is non-accepting: no indicator added weight"
+    )
     lines.append("```")
     lines.append("")
     lines.append(
         "The implementation is the equivalent `if/elif` chain in "
-        "`config.classify_score`: a single state is computed from S, which is "
-        "exactly what a one-symbol DFA transition does."
+        "`config.classify_score`: a single state is computed from S, with S = 0 "
+        "reported separately as No flags detected. That is exactly what a "
+        "one-symbol DFA transition does."
     )
     lines.append("")
     return lines
@@ -274,7 +281,7 @@ def trace_section() -> list[str]:
     lines.append("")
     lines.append(
         "The `@` weight is 20 and the first threshold is 50, so a URL with only "
-        "this indicator still lands in Safe. That is a consequence of the "
+        "this indicator still lands in Low Risk. That is a consequence of the "
         "proposal's fixed weights, not a bug in the automaton: the trace shows "
         "the trick, but the score alone is not high enough to escalate. The "
         "group should decide in Week 1 whether that calibration is acceptable."
@@ -323,7 +330,7 @@ def worked_examples_section() -> list[str]:
     lines.append("")
     lines.append(
         "`https://paypal-secure.example.com/login` scores 45 (lookalike 30 + "
-        "keyword 15) and is therefore Safe under the proposal's thresholds. "
+        "keyword 15) and is therefore Low Risk under the proposal's thresholds. "
         "This is the clearest calibration edge case in the current rule set. "
         "It is listed here on purpose so the group can decide whether to keep "
         "it, lower the first threshold, or raise the lookalike weight."
@@ -366,7 +373,7 @@ def main() -> None:
         "    D1 --> W[\"accepted weights\"]\n"
         "    W --> S[\"score S\"]\n"
         "    S --> C{\"classify_score(S)\"}\n"
-        "    C --> V[\"Safe / Suspicious / Highly Suspicious / High Risk\"]\n"
+        "    C --> V[\"No flags detected / Low Risk / Suspicious / Highly Suspicious / High Risk\"]\n"
         "```"
     )
     lines.append("")
@@ -439,7 +446,7 @@ def main() -> None:
         "split across two labels is not matched.\n"
         "- Punycode labels (`xn--…`) always contain two hyphens, so the "
         "dots/hyphens rule flags them even when the destination is legitimate.\n"
-        "- A Safe verdict means only that the weighted score stayed below 50; "
+        "- A Low Risk verdict means only that the weighted score stayed below 50; "
         "it does not certify that the destination is legitimate.\n"
         "- The reference lists and the weights are fixed policy decisions, not "
         "learned parameters."

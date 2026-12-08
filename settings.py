@@ -62,7 +62,7 @@ LABELS = {
     "MAX_HYPHENS": "Maximum hyphens",
     "MAX_URL_LENGTH": "Long URL threshold",
     "MAX_INPUT_LENGTH": "Maximum input length",
-    "SAFE_BELOW": "Safe below",
+    "SAFE_BELOW": "Low Risk below",
     "SUSPICIOUS_BELOW": "Suspicious below",
     "HIGHLY_SUSPICIOUS_BELOW": "Highly suspicious below",
 }
@@ -232,7 +232,7 @@ def _validate(data: dict) -> list[str]:
         safe, suspicious, highly = threshold_values
         if not (0 <= safe <= suspicious <= highly):
             errors.append(
-                "Thresholds must satisfy 0 ≤ Safe ≤ Suspicious ≤ Highly suspicious."
+                "Thresholds must satisfy 0 ≤ Low Risk ≤ Suspicious ≤ Highly suspicious."
             )
         elif weights_valid and highly > total:
             errors.append(
