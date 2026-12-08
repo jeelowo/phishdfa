@@ -94,11 +94,9 @@ Because the page and the written documentation call the same
 
 ## Architecture
 
-`config.py` holds the checked-in defaults. `settings.py` loads and validates
-the per-user JSON overrides and applies them to the active config and the eight
-DFAs. `app.py` serves the URL form, `/analyze`, `/settings`, and the sample URL
-library; `classifier.py` sums the accepted weights. `desktop.py` embeds the same
-Flask app in a pywebview window for `PhishDFA.exe`.
+A URL is split into host, path, and query without any network access. Eight
+indicator DFAs read the relevant portion of the URL, and the classifier sums
+the weights of the machines that accept, then maps the score to a verdict.
 
 See [`docs/DFA_REFERENCE.md#1-architecture`](docs/DFA_REFERENCE.md#1-architecture)
 for the diagram.

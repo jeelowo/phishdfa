@@ -2,16 +2,14 @@
 
 _Figure 2. PhishDFA pseudocode._
 
-The pseudocode mirrors the current implementation. The constants below are the
-checked-in defaults from `config.py`; runtime overrides loaded by `settings.py`
-can change the lists, weights, thresholds, and limits without changing the
-automata themselves.
+The pseudocode covers the DFA layer: the generic machine, URL parsing, the eight
+indicator automata, and the classifier. The constants are the defaults in
+`config.py`.
 
 ```text
 // PhishDFA: Pseudocode
 
 CONSTANTS
-  MAX_INPUT_LENGTH ← 2048
   MAX_DOTS ← 3
   MAX_HYPHENS ← 1
   MAX_URL_LENGTH ← 75
