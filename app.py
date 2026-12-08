@@ -41,71 +41,53 @@ _LONG_PATH = "a" * 80
 # Each entry is (short label, URL); the URL is only ever analyzed locally.
 #
 # Every sample is deliberately chosen so that no two share the same set of
-# triggered DFAs.  That makes the library a compact tour of the combinations
-# the detector can produce, instead of 25 variations of one verdict.  The
-# uniqueness is enforced by tests/test_samples.py.
+# triggered DFAs.  The library favors multi-flag combinations so the sidebar
+# shows how indicators stack; a small control set keeps the clean/single-flag
+# cases visible.  Uniqueness is enforced by tests/test_samples.py.
 SAMPLE_GROUPS = [
-    (
-        "Authority and host tricks",
-        [
-            ("@ only", "https://a.com@b.com/"),
-            ("@ + keyword", "https://paypal.com@billing-check.example/login"),
-            ("Raw IPv4 only", "https://192.168.1.1/"),
-            ("@ + IPv4 + keyword", "https://netflix.com@10.0.0.5/login"),
-        ],
-    ),
-    (
-        "Lookalike and brand abuse",
-        [
-            ("Lookalike only", "https://paypal-secure.example.com/"),
-            ("Lookalike + keyword", "https://gcash-verify.example.com/account"),
-            ("Lookalike + dots", "https://paypal-secure.a.b.example.com/"),
-            ("Lookalike + long", f"https://apple-account.example.com/{_LONG_PATH}"),
-        ],
-    ),
-    (
-        "Suspicious TLDs",
-        [
-            ("TLD only", "https://example.tk/"),
-            ("TLD + keyword", "https://example.icu/login"),
-            ("TLD + dots", "https://a-b-c.example.tk/"),
-            ("TLD + lookalike", "https://paypal-login.example.icu/"),
-        ],
-    ),
-    (
-        "URL shorteners",
-        [
-            ("Shortener only", "https://bit.ly/abc123"),
-            ("Shortener + keyword", "https://t.ly/login"),
-            ("Shortener + long", f"https://cutt.ly/{_LONG_PATH}"),
-            ("@ + shortener", "https://a.com@shorturl.at/abc"),
-        ],
-    ),
-    (
-        "Structure and length",
-        [
-            ("Dots only", "https://a-b-c.example.com/"),
-            ("Long only", f"https://example.com/{_LONG_PATH}"),
-            ("Long + keyword", f"https://example.com/{_LONG_PATH}/login"),
-            ("Long + TLD", f"https://example.tk/{_LONG_PATH}"),
-        ],
-    ),
-    (
-        "Combined chains",
-        [
-            ("@ + TLD", "https://a.com@example.tk/"),
-            ("Lookalike + TLD + keyword", "https://unionbank-login.example.sbs/verify"),
-            (
-                "Full chain",
-                "https://paypal.com@paypal-secure.example.tk/login/verify?update=1",
-            ),
-        ],
-    ),
     (
         "Controls",
         [
             ("Clean", "https://www.google.com"),
-            ("Real brand + keyword", "https://www.paypal.com/signin"),
+            ("Raw IPv4 only", "https://192.168.1.1/"),
+            ("Shortener only", "https://bit.ly/abc123"),
+        ],
+    ),
+    (
+        "Two-flag combinations",
+        [
+            ("@ + keyword", "https://paypal.com@billing-check.example/login"),
+            ("Raw IP + keyword", "http://192.168.1.1/login"),
+            ("Lookalike + keyword", "https://gcash-verify.example.com/account"),
+            ("TLD + keyword", "https://example.icu/login"),
+            ("Shortener + keyword", "https://t.ly/login"),
+            ("Lookalike + TLD", "https://paypal-login.example.icu/"),
+            ("Dots + TLD", "https://a-b-c.example.tk/"),
+            ("@ + lookalike", "https://a.com@paypal-secure.example.com/"),
+        ],
+    ),
+    (
+        "Three-flag combinations",
+        [
+            ("@ + IPv4 + keyword", "https://netflix.com@10.0.0.5/login"),
+            ("@ + lookalike + keyword", "https://a.com@paypal-secure.example.com/login"),
+            ("@ + shortener + keyword", "https://a.com@bit.ly/login"),
+            ("Lookalike + TLD + keyword", "https://unionbank-login.example.sbs/verify"),
+            ("Dots + lookalike + keyword", "https://paypal-secure.a.b.example.com/login"),
+            ("TLD + long + keyword", f"https://example.tk/{_LONG_PATH}/login"),
+            ("Shortener + long + keyword", f"https://t.ly/{_LONG_PATH}/login"),
+            ("Dots + lookalike + TLD", "https://paypal-secure.a.b.example.tk/"),
+        ],
+    ),
+    (
+        "Four+ flag combinations",
+        [
+            ("@ + raw IP + long + keyword", f"https://netflix.com@10.0.0.5/{_LONG_PATH}/login"),
+            ("Dots + lookalike + TLD + keyword", "https://paypal-secure.a.b.example.tk/login"),
+            ("@ + dots + lookalike + keyword", "https://a.com@paypal-secure.a.b.example.com/login"),
+            ("Lookalike + long + TLD + keyword", f"https://paypal-secure.example.tk/{_LONG_PATH}/login"),
+            ("Dots + TLD + long + keyword", f"https://a-b-c.example.tk/{_LONG_PATH}/login"),
+            ("@ + lookalike + TLD + long + keyword", f"https://a.com@paypal-secure.example.tk/{_LONG_PATH}/login"),
         ],
     ),
 ]

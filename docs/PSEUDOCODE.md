@@ -271,8 +271,10 @@ FUNCTION CLASSIFY(url)
     END IF
   END FOR
 
-  IF score < SAFE_BELOW THEN
-    verdict ← "Safe"
+  IF score = 0 THEN
+    verdict ← "No flags detected"
+  ELSE IF score < SAFE_BELOW THEN
+    verdict ← "Low Risk"
   ELSE IF score < SUSPICIOUS_BELOW THEN
     verdict ← "Suspicious"
   ELSE IF score < HIGH_BELOW THEN

@@ -154,6 +154,8 @@ one-line `in` check.
   `https://a.com@b.com/` through the `@` DFA.
 - [`docs/PSEUDOCODE.md`](docs/PSEUDOCODE.md) — pseudocode for the engine,
   parser, all eight DFAs, and the classifier.
+- [`docs/INDICATOR_AUTOMATA.md`](docs/INDICATOR_AUTOMATA.md) — one code-block
+  listing per indicator DFA, in the report's Figure 2 format.
 - [`docs/tables/`](docs/tables/) — one CSV of every transition per automaton.
 
 Regenerate all of it from the current code:
