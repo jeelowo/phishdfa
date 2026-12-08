@@ -4,14 +4,16 @@
 
 _Generated from the code on 2026-12-08._
 
-Every table, state diagram and trace below is produced by `python docs/generate.py` from the same objects the web application uses. Regenerate this file after changing any automaton.
+Every table, state diagram and trace below is produced by `python docs/generate.py` from the same objects the detector uses. Regenerate this file after changing any automaton.
+
+Text pseudocode for the engine and all eight automata: [`PSEUDOCODE.md`](PSEUDOCODE.md).
 
 ## 1. Architecture
 
 ```mermaid
 flowchart LR
     U["URL string"] --> P["parse_url()"]
-    P --> H["host, path + query"]
+    P --> H["host / path + query"]
     H --> D1["8 indicator DFAs"]
     D1 --> W["accepted weights"]
     W --> S["score S"]

@@ -358,8 +358,13 @@ def main() -> None:
     lines.append("")
     lines.append(
         "Every table, state diagram and trace below is produced by "
-        "`python docs/generate.py` from the same objects the web application "
-        "uses. Regenerate this file after changing any automaton."
+        "`python docs/generate.py` from the same objects the detector uses. "
+        "Regenerate this file after changing any automaton."
+    )
+    lines.append("")
+    lines.append(
+        "Text pseudocode for the engine and all eight automata: "
+        "[`PSEUDOCODE.md`](PSEUDOCODE.md)."
     )
     lines.append("")
     lines.append("## 1. Architecture")
@@ -368,7 +373,7 @@ def main() -> None:
         "```mermaid\n"
         "flowchart LR\n"
         "    U[\"URL string\"] --> P[\"parse_url()\"]\n"
-        "    P --> H[\"host, path + query\"]\n"
+        "    P --> H[\"host / path + query\"]\n"
         "    H --> D1[\"8 indicator DFAs\"]\n"
         "    D1 --> W[\"accepted weights\"]\n"
         "    W --> S[\"score S\"]\n"

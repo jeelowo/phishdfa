@@ -92,6 +92,15 @@ For each analyzed URL the page displays:
 Because the page and the written documentation call the same
 `module.trace(url)` functions, the traces cannot drift apart.
 
+## Architecture
+
+A URL is split into host, path, and query without any network access. Eight
+indicator DFAs read the relevant portion of the URL, and the classifier sums
+the weights of the machines that accept, then maps the score to a verdict.
+
+See [`docs/DFA_REFERENCE.md#1-architecture`](docs/DFA_REFERENCE.md#1-architecture)
+for the diagram.
+
 ## How the verdict is computed
 
 | # | Indicator | Reads | Weight |
@@ -142,6 +151,8 @@ one-line `in` check.
   classifier automaton.
 - [`docs/TRACE_at_sign.md`](docs/TRACE_at_sign.md) — the hand trace of
   `https://a.com@b.com/` through the `@` DFA.
+- [`docs/PSEUDOCODE.md`](docs/PSEUDOCODE.md) — pseudocode for the engine,
+  parser, all eight DFAs, and the classifier.
 - [`docs/tables/`](docs/tables/) — one CSV of every transition per automaton.
 
 Regenerate all of it from the current code:
@@ -225,6 +236,7 @@ docs/
   generate.py              builds the reference docs from the code
   DFA_REFERENCE.md         generated formal documentation
   TRACE_at_sign.md         generated hand trace
+  PSEUDOCODE.md            text pseudocode for the engine and automata
   tables/*.csv             generated transition tables
 templates/index.html       server-rendered UI
 templates/settings.html    runtime settings page
