@@ -12,7 +12,7 @@
 
   {% include "_masthead.html" %}
 
-  <main>
+  <main class="analyzer-page">
     <section class="intro">
       <div class="intro-copy">
         <h1>Analyze a URL with eight deterministic finite automata.</h1>
@@ -44,53 +44,69 @@
         {% if error %}
           <p class="error" role="alert">{{ error }}</p>
         {% endif %}
-
-        <details class="sample-library">
-          <summary>
-            <span class="sample-summary-label">Sample URLs</span>
-            <span class="sample-summary-count">{{ sample_count }} examples</span>
-          </summary>
-          <div class="sample-groups">
-            {% for category, items in sample_groups %}
-              <section class="sample-group">
-                <h4>{{ category }}</h4>
-                <ul class="sample-list">
-                  {% for label, sample in items %}
-                    <li>
-                      <a href="{{ url_for('index', url=sample) }}">
-                        <span class="sample-label">{{ label }}</span>
-                        <code>{{ sample }}</code>
-                      </a>
-                    </li>
-                  {% endfor %}
-                </ul>
-              </section>
-            {% endfor %}
-          </div>
-        </details>
       </div>
-
-      <figure class="intro-figure url-anatomy">
-        <p class="url-line" aria-label="https://a.com@b.com/">
-          <span class="url-scheme">https://</span><span class="url-user">a.com</span><span class="url-at">@</span><span class="url-host">b.com</span><span class="url-path">/</span>
-        </p>
-        <dl class="url-key">
-          <div>
-            <dt>appears to be</dt>
-            <dd class="is-user">a.com</dd>
-          </div>
-          <div>
-            <dt>actually opens</dt>
-            <dd class="is-host">b.com</dd>
-          </div>
-        </dl>
-        <figcaption>
-          Browsers ignore the userinfo before <code>@</code> when resolving
-          the host.
-        </figcaption>
-      </figure>
     </section>
 
+    <aside class="workspace-aside" aria-label="Analysis sidebar">
+      <section class="side-panel flags-panel" aria-labelledby="flags-title">
+        <div class="side-head">
+          <h2 id="flags-title">Flagged DFAs</h2>
+          {% if result and result.triggered %}
+            <span class="side-count">{{ result.triggered|length }} / {{ indicator_count }}</span>
+          {% endif %}
+        </div>
+        {% if result %}
+          {% if result.triggered %}
+            <ul class="flag-list">
+              {% for detail in result.indicators if detail.accepted %}
+                <li>
+                  <span class="flag-name">{{ detail.name }}</span>
+                  <span class="flag-weight">+{{ detail.weight }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="flag-total">
+              <span>Weighted score</span>
+              <span>{{ result.score }} / {{ result.score_max }}</span>
+            </p>
+          {% else %}
+            <p class="side-empty">
+              No flags detected. None of the eight DFAs accepted this URL.
+            </p>
+          {% endif %}
+        {% else %}
+          <p class="side-empty">
+            Analyze a URL to see which of the eight DFAs accept it.
+          </p>
+        {% endif %}
+      </section>
+
+      <details class="sample-library" open>
+        <summary>
+          <span class="sample-summary-label">Sample URLs</span>
+          <span class="sample-summary-count">{{ sample_count }} examples</span>
+        </summary>
+        <div class="sample-groups">
+          {% for category, items in sample_groups %}
+            <section class="sample-group">
+              <h4>{{ category }}</h4>
+              <ul class="sample-list">
+                {% for label, sample in items %}
+                  <li>
+                    <a href="{{ url_for('index', url=sample) }}">
+                      <span class="sample-label">{{ label }}</span>
+                      <code>{{ sample }}</code>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+          {% endfor %}
+        </div>
+      </details>
+    </aside>
+
+    <div class="workspace-main">
     {% if result %}
       {% set slug = result.classification|lower|replace(' ', '-') %}
       <section class="result {{ slug }}" aria-label="Result">
@@ -116,44 +132,6 @@
             <i class="meter-tick" style="left: {{ (thresholds.suspicious / result.score_max * 100)|round(2) }}%"><span>{{ thresholds.suspicious }}</span></i>
             <i class="meter-tick" style="left: {{ (thresholds.highly_suspicious / result.score_max * 100)|round(2) }}%"><span>{{ thresholds.highly_suspicious }}</span></i>
           </div>
-        </div>
-      </section>
-
-      <section class="block">
-        <h3>Score</h3>
-        <div>
-          <table class="score-table">
-            <thead>
-              <tr>
-                <th>Indicator</th>
-                <th class="num">Weight</th>
-                <th>Accepted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for detail in result.indicators %}
-                <tr class="{{ 'is-accepted' if detail.accepted else '' }}">
-                  <td>{{ detail.name }}</td>
-                  <td class="num">{{ '+' if detail.accepted else '' }}{{ detail.weight }}</td>
-                  <td class="mono">{{ 'yes' if detail.accepted else 'no' }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>Total</td>
-                <td class="num">{{ result.score }}</td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
-          <p class="note">
-            No flags detected at 0. Low Risk below {{ thresholds.safe }}.
-            Suspicious from {{ thresholds.safe }} to {{ thresholds.suspicious - 1 }}.
-            Highly suspicious from {{ thresholds.suspicious }} to
-            {{ thresholds.highly_suspicious - 1 }}. High risk from
-            {{ thresholds.highly_suspicious }}.
-          </p>
         </div>
       </section>
 
@@ -215,6 +193,7 @@
           </div>
         </div>
       </section>
+    {% endif %}
 
       <section class="block">
         <h3>Method</h3>
@@ -268,7 +247,7 @@
           </p>
         </div>
       </section>
-    {% endif %}
+    </div>
   </main>
 
   <footer>

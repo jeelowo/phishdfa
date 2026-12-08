@@ -84,10 +84,11 @@ you to confirm the first launch.
 For each analyzed URL the page displays:
 
 - the cumulative score and the verdict, from No flags detected through High Risk,
-- which indicators accepted and how many points each contributed,
+- a sidebar listing the flagged DFAs and the points each contributed,
 - all eight automata, including the ones that rejected,
 - the input portion each DFA scanned,
-- an expandable trace of every `(character, from-state, to-state)` step.
+- an expandable trace of every `(character, from-state, to-state)` step,
+- a sidebar sample library of 25 URLs, each with a distinct flag combination.
 
 Because the page and the written documentation call the same
 `module.trace(url)` functions, the traces cannot drift apart.

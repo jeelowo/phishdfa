@@ -77,6 +77,30 @@ class SampleLibraryTestCase(unittest.TestCase):
         for category, _ in SAMPLE_GROUPS:
             self.assertIn(category, page)
 
+    def test_sidebar_lists_flagged_dfas(self) -> None:
+        page = (
+            app.test_client()
+            .get("/", query_string={"url": "https://paypal-secure.example.com/login"})
+            .get_data(as_text=True)
+        )
+        self.assertIn('class="workspace-aside"', page)
+        self.assertIn('class="flag-list"', page)
+        self.assertIn('class="flag-weight"', page)
+        self.assertIn('class="flag-total"', page)
+        self.assertIn("Lookalike subdomain", page)
+        self.assertIn("Dangerous keyword", page)
+
+    def test_sidebar_reports_no_flags(self) -> None:
+        page = (
+            app.test_client()
+            .get("/", query_string={"url": "https://www.google.com"})
+            .get_data(as_text=True)
+        )
+        self.assertIn(
+            "No flags detected. None of the eight DFAs accepted this URL.",
+            page,
+        )
+
     def test_sample_link_is_analyzed(self) -> None:
         target = "https://gcash-verify.example.com/account"
         response = app.test_client().get("/", query_string={"url": target})
